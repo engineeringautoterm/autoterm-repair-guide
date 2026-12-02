@@ -23,7 +23,7 @@ A browser app for Autoterm service partners. The technician enters a fault code 
 
 - Pilot: **AIR-2D glow plug and glow plug screen replacement** (fault codes 09 and 13).
 - Target: a static site on Netlify, no install, tested on an iPad Pro. Like the owner's other apps, which are on GitHub account `engineeringautoterm`.
-- Suggested repo name: `engineeringautoterm/autoterm-repair-guide` (not created yet).
+- Repo: `engineeringautoterm/autoterm-repair-guide` (private, created and pushed 2 Dec 2026).
 
 ## Owner and working style
 
@@ -148,4 +148,4 @@ First tasks in Claude Code:
 1. ~~Create the repo structure and move content into JSON.~~ Done 2 Dec 2026.
 2. ~~Load the GLBs with GLTFLoader; port step, explode and highlight logic, hooks along `remove_dir`.~~ Done 2 Dec 2026.
 3. ~~Rebuild the roadmap page in the repo.~~ Done (`public/roadmap.html` + `data/roadmap.json`).
-4. Push to GitHub (`engineeringautoterm/autoterm-repair-guide`), connect Netlify, test on the iPad. **Open.**
+4. ~~Push to GitHub.~~ Done 2 Dec 2026. Connect Netlify (publish dir `public`) and test on the iPad. **Open.**
