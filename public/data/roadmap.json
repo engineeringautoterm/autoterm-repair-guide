@@ -34,8 +34,8 @@
         ["Tool, torque and parts-to-replace on every step", "now", "You + Claude"],
         ["QR code per heater model opens the right guide", "todo", "Claude"],
         ["GitHub repo (private, pushed 2 Dec)", "done", "You + Claude"],
-        ["Netlify site", "now", "You + Claude"],
-        ["Test on iPad and phone", "todo", "You"]
+        ["Netlify site (autoterm-repair-guide.netlify.app)", "done", "You + Claude"],
+        ["Test on iPad and phone (iPhone works)", "now", "You"]
       ] },
     { "name": "AR mode", "part": "Glow plug",
       "desc": "Show the 3D model next to the real heater, then judge whether a precise overlay is worth it.",
@@ -56,7 +56,6 @@
       ] }
   ],
   "needed": [
-    ["Netlify site", "Link the GitHub repo in Netlify (publish folder public is already set), then open it on the iPad."],
     ["Torques and fasteners", "Heater mounting fasteners and torque; bushing torque; glow plug torque."],
     ["Internal scans as PLY", "Re-export with colour, table cut off. The real HE part 3 (part 4 is a copy of it)."],
     ["Inner-part CAD from R&D", "Glow plug, bushing, screen, chamber, blower, control unit: STL or GLB per part, in assembled position."],

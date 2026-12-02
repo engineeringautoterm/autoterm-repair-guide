@@ -148,4 +148,4 @@ First tasks in Claude Code:
 1. ~~Create the repo structure and move content into JSON.~~ Done 2 Dec 2026.
 2. ~~Load the GLBs with GLTFLoader; port step, explode and highlight logic, hooks along `remove_dir`.~~ Done 2 Dec 2026.
 3. ~~Rebuild the roadmap page in the repo.~~ Done (`public/roadmap.html` + `data/roadmap.json`).
-4. ~~Push to GitHub.~~ Done 2 Dec 2026. Connect Netlify (publish dir `public`) and test on the iPad. **Open.**
+4. ~~Push to GitHub and connect Netlify.~~ Done 2 Dec 2026. Site: https://autoterm-repair-guide.netlify.app (Netlify team login required to view; auto-deploys from `main`). Works on iPhone; iPad test still open.
