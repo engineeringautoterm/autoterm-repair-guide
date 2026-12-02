@@ -1,0 +1,385 @@
+{
+  "model": "AIR",
+  "source": "AIR repair manual v11.2017, table 2",
+  "quickCodes": [
+    "09",
+    "13",
+    "01",
+    "05",
+    "10",
+    "08"
+  ],
+  "codes": {
+    "10": {
+      "title": "Blower motor below required speed",
+      "causes": [
+        {
+          "cause": "Bearing friction, impeller rubbing the shroud, or faulty motor",
+          "action": "Check the motor; replace the air blower if needed.",
+          "ref": "5.6"
+        }
+      ]
+    },
+    "11": {
+      "title": "Intake air temperature sensor faulty",
+      "air8dOnly": true,
+      "causes": [
+        {
+          "cause": "Sensor fault or oxidised contacts",
+          "action": "Check wires and sensor.",
+          "ref": "5.4"
+        }
+      ]
+    },
+    "12": {
+      "title": "Overvoltage shut-down",
+      "note": "Over 16 V on 12 V heaters, over 30 V on 24 V heaters.",
+      "causes": [
+        {
+          "cause": "Faulty voltage regulator",
+          "action": "Check the battery terminals and wiring."
+        }
+      ]
+    },
+    "13": {
+      "title": "Heater does not start",
+      "note": "Two automatic start attempts failed.",
+      "causes": [
+        {
+          "cause": "No fuel in the tank",
+          "action": "Fill the tank."
+        },
+        {
+          "cause": "Wrong fuel grade for the cold",
+          "action": "Replace the fuel; see the operation manual."
+        },
+        {
+          "cause": "Not enough fuel supplied",
+          "action": "Fix leaks or blockage; check the fuel pump.",
+          "ref": "5.10"
+        },
+        {
+          "cause": "Clogged exhaust or combustion air intake",
+          "action": "Clean the intake and exhaust."
+        },
+        {
+          "cause": "Glow plug not preheating enough, or faulty control unit",
+          "action": "Check the glow plug and the control unit voltage.",
+          "ref": "5.1",
+          "guide": {
+            "id": "glow-plug",
+            "step": "test-plug"
+          }
+        },
+        {
+          "cause": "Impeller rubbing the blower shroud",
+          "action": "Replace the blower after confirming the fault.",
+          "ref": "5.6"
+        },
+        {
+          "cause": "Glow plug housing clogged",
+          "action": "Clean the glow plug hole.",
+          "ref": "5.2",
+          "guide": {
+            "id": "glow-plug",
+            "step": "clean-hole"
+          }
+        },
+        {
+          "cause": "Screen clogged, or not pushed fully in",
+          "action": "Replace the screen and fit it correctly.",
+          "ref": "5.2",
+          "guide": {
+            "id": "glow-plug",
+            "step": "check-screen"
+          }
+        }
+      ]
+    },
+    "15": {
+      "title": "Low voltage shut-down",
+      "note": "Under 10 V on 12 V heaters, under 20 V on 24 V heaters.",
+      "causes": [
+        {
+          "cause": "Faulty battery",
+          "action": "Check the battery; charge or replace it."
+        }
+      ]
+    },
+    "16": {
+      "title": "Sensor not cooled during purge",
+      "note": "Ventilation time exceeded during the 5 min purge before start.",
+      "causes": [
+        {
+          "cause": "Sensor not cooled enough",
+          "action": "Check air inlet and outlet, check the fan, check the sensor."
+        }
+      ]
+    },
+    "17": {
+      "title": "Faulty fuel pump",
+      "causes": [
+        {
+          "cause": "Short or open circuit in the fuel pump wiring",
+          "action": "Check the pump wiring; check the overheat sensor wire insulation."
+        }
+      ]
+    },
+    "20": {
+      "title": "No communication: controller → control unit",
+      "note": "Controller receives no data from the control unit.",
+      "causes": [
+        {
+          "cause": "Burnt fuses on the power harness",
+          "action": "Check and replace fuses."
+        },
+        {
+          "cause": "Bad connection",
+          "action": "Check connectors and the green wire; clean oxidation."
+        },
+        {
+          "cause": "Controller or harness faulty",
+          "action": "Check them; if the controller works, replace the control unit.",
+          "ref": "5.11"
+        }
+      ]
+    },
+    "27": {
+      "title": "Motor does not rotate",
+      "causes": [
+        {
+          "cause": "Damaged bearing or rotor, foreign objects",
+          "action": "Check connectors and wiring to the motor board and control unit.",
+          "ref": "5.6"
+        }
+      ]
+    },
+    "28": {
+      "title": "Motor speed not regulated",
+      "note": "The motor rotates, but its speed is not controlled.",
+      "causes": [
+        {
+          "cause": "Faulty motor control board or control unit",
+          "action": "Replace the air blower.",
+          "ref": "5.6"
+        }
+      ]
+    },
+    "29": {
+      "title": "Flame failure during operation",
+      "note": "Same as code 08.",
+      "causes": [
+        {
+          "cause": "Not enough fuel, or faulty fuel pump",
+          "action": "Check fuel lines, clamps, intake and exhaust, and pump output.",
+          "ref": "5.10"
+        },
+        {
+          "cause": "Faulty flame indicator",
+          "action": "If the heater starts, check the flame indicator.",
+          "ref": "5.3, 5.5"
+        }
+      ]
+    },
+    "30": {
+      "title": "No communication: control unit → controller",
+      "note": "Control unit receives no data from the controller.",
+      "causes": [
+        {
+          "cause": "Bad connection",
+          "action": "Check connectors and the white wire; clean oxidation."
+        },
+        {
+          "cause": "Controller or harness faulty",
+          "action": "Check them; if the controller works, replace the control unit.",
+          "ref": "5.11"
+        }
+      ]
+    },
+    "31": {
+      "title": "Hot air outlet overheating",
+      "air8dOnly": true,
+      "causes": [
+        {
+          "cause": "Outlet temperature sensor switched the heater off",
+          "action": "Check the temperature sensor.",
+          "ref": "5.4"
+        }
+      ]
+    },
+    "32": {
+      "title": "Intake air sensor faulty",
+      "air8dOnly": true,
+      "causes": [
+        {
+          "cause": "Faulty sensor at air intake",
+          "action": "Check wires and sensor.",
+          "ref": "5.4"
+        }
+      ]
+    },
+    "33": {
+      "title": "Heater control blocked",
+      "note": "\"Overheating\" repeated three times.",
+      "air8dOnly": true,
+      "causes": [
+        {
+          "cause": "Repeated overheating",
+          "action": "Unblock the heater as instructed."
+        }
+      ]
+    },
+    "34": {
+      "title": "Wrong component assembly",
+      "air8dOnly": true,
+      "causes": [
+        {
+          "cause": "A temperature sensor fitted in the wrong place",
+          "action": "Check sensor locations and the sensors.",
+          "ref": "5.4"
+        }
+      ]
+    },
+    "35": {
+      "title": "Flame failure: supply voltage drop",
+      "air8dOnly": true,
+      "causes": [
+        {
+          "cause": "Voltage drop, e.g. long use of the starter",
+          "action": "Check battery and wiring."
+        }
+      ]
+    },
+    "36": {
+      "title": "Flame indicator temperature too high",
+      "air8dOnly": true,
+      "causes": [
+        {
+          "cause": "Faulty flame indicator or combustion chamber stabiliser",
+          "action": "Check the flame indicator; inspect the combustion chamber.",
+          "ref": "5.5, 5.8"
+        }
+      ]
+    },
+    "78": {
+      "title": "Flame failure during operation",
+      "causes": [
+        {
+          "cause": "Air bubble in fuel system, faulty fuel pump or flame indicator",
+          "action": "Check fuel lines, tighten hose clamps, check intake and exhaust."
+        }
+      ]
+    },
+    "01": {
+      "title": "Heat exchanger overheating",
+      "note": "The overheat sensor reads over 250 °C at the heat exchanger.",
+      "causes": [
+        {
+          "cause": "Blocked air inlet or outlet",
+          "action": "Check that air can enter and leave freely."
+        },
+        {
+          "cause": "Fan damaged or slow",
+          "action": "Check the fan and how it runs.",
+          "ref": "5.6"
+        },
+        {
+          "cause": "Faulty temperature sensor",
+          "action": "Check the sensor and replace if needed.",
+          "ref": "5.3–5.4"
+        },
+        {
+          "cause": "Carbon inside the heat exchanger",
+          "action": "Inspect and clean the heat exchanger.",
+          "ref": "5.8–5.9"
+        }
+      ]
+    },
+    "02": {
+      "title": "Control unit temperature over 55 °C",
+      "note": "Possible overheating at the intake sensor in the control unit.",
+      "causes": [
+        {
+          "cause": "Not cooled enough during the 5 min purge before start",
+          "action": "Check the air inlet and outlet, then restart so it cools down."
+        },
+        {
+          "cause": "Control unit overheating in operation",
+          "action": "Replace the control unit.",
+          "ref": "5.7"
+        }
+      ]
+    },
+    "04": {
+      "title": "Control unit temperature sensor faulty",
+      "note": "Same as code 06. The sensor is inside the control unit and cannot be replaced.",
+      "causes": [
+        {
+          "cause": "Sensor in the control unit failed",
+          "action": "Replace the control unit.",
+          "ref": "5.7"
+        }
+      ]
+    },
+    "05": {
+      "title": "Temperature sensor or flame indicator faulty",
+      "note": "On the AIR-2D this is the thermocouple overheat sensor.",
+      "causes": [
+        {
+          "cause": "Short circuit to the casing or open circuit in the sensor wiring",
+          "action": "Check the sensor, replace if needed.",
+          "ref": "5.3, 5.5"
+        }
+      ]
+    },
+    "06": {
+      "sameAs": "04"
+    },
+    "07": {
+      "title": "Overheat sensor open circuit",
+      "causes": [
+        {
+          "cause": "Faulty sensor or oxidised contacts in the connector",
+          "action": "Check the circuit for an open; clean oxidation from the contacts.",
+          "ref": "5.3"
+        }
+      ]
+    },
+    "08": {
+      "title": "Flame failure during operation",
+      "note": "Same as code 29.",
+      "causes": [
+        {
+          "cause": "Not enough fuel, or faulty fuel pump",
+          "action": "Check fuel lines for leaks or clogging, tighten clamps, check intake and exhaust, check pump output.",
+          "ref": "5.10"
+        },
+        {
+          "cause": "Faulty flame indicator",
+          "action": "If the heater starts, check the flame indicator.",
+          "ref": "5.3, 5.5"
+        }
+      ]
+    },
+    "09": {
+      "title": "Faulty glow plug",
+      "note": "Short circuit or open circuit, or a faulty control unit.",
+      "causes": [
+        {
+          "cause": "Glow plug faulty",
+          "action": "Check the glow plug, replace if needed.",
+          "ref": "5.1",
+          "guide": {
+            "id": "glow-plug",
+            "step": "test-plug"
+          }
+        },
+        {
+          "cause": "Control unit faulty",
+          "action": "Check the control unit, replace if needed.",
+          "ref": "5.7"
+        }
+      ]
+    }
+  }
+}

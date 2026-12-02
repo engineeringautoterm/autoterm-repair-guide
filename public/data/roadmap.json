@@ -1,0 +1,64 @@
+{
+  "asOf": "2 Dec 2026",
+  "started": "27 Nov 2026",
+  "phases": [
+    { "name": "Content from the repair manual", "part": "Control unit",
+      "desc": "Turn the AIR repair manual (v11.2017) into structured steps, checks and fault-code routes.",
+      "tasks": [
+        ["Read the repair manual and map fault codes to repairs", "done", "Claude"],
+        ["List what the manual is missing (screw sizes, torques, parts to replace, AIR-9D)", "done", "Claude"],
+        ["Confirm the pilot: AIR-2D glow plug and screen (codes 09, 13)", "done", "You"],
+        ["Structure the pilot guide as data (data/guides/glow-plug.json)", "done", "Claude"],
+        ["Fill the gaps for the pilot: mounting fasteners, bushing and glow plug torque", "now", "You"],
+        ["Get inner-part CAD from R&D (glow plug, bushing, screen, chamber, blower, control unit)", "now", "You"]
+      ] },
+    { "name": "Scanning and 3D models", "part": "Casing",
+      "desc": "Get light, accurate-enough 3D of the heater and each part, then animate the disassembly.",
+      "tasks": [
+        ["Scan the assembled AIR-2D and merge the scans", "done", "You + Claude"],
+        ["Real casing, grilles, hooks and mounting flange from CAD (GLB)", "done", "You + Claude"],
+        ["Re-export the internal scans as PLY with colour (real HE part 3 is missing)", "now", "You"],
+        ["Merge internals with colour, fit inside the CAD casing using the flange", "todo", "Claude"],
+        ["Photo at every disassembly step", "todo", "You"],
+        ["Exploded step-by-step animations (casing done, internals to follow)", "now", "Claude"],
+        ["Exploded views with numbered parts lists for manuals", "todo", "Claude"]
+      ] },
+    { "name": "Guide web app (MVP)", "part": "Air blower",
+      "desc": "Browser app on Netlify, no install: scan the QR, find the fault, follow the steps.",
+      "tasks": [
+        ["Fault code lookup with causes, linked to the right repair", "done", "Claude"],
+        ["Step viewer with 3D: real CAD casing, placeholder internals", "done", "Claude"],
+        ["Glow plug check and post-repair test inside the steps", "done", "Claude"],
+        ["Rebuild in a repo: JSON content, separate GLB files", "done", "Claude"],
+        ["Thermocouple mV and blower PWM checks", "todo", "Claude"],
+        ["Tool, torque and parts-to-replace on every step", "now", "You + Claude"],
+        ["QR code per heater model opens the right guide", "todo", "Claude"],
+        ["GitHub repo and Netlify site", "now", "You + Claude"],
+        ["Test on iPad and phone", "todo", "You"]
+      ] },
+    { "name": "AR mode", "part": "Glow plug",
+      "desc": "Show the 3D model next to the real heater, then judge whether a precise overlay is worth it.",
+      "tasks": [
+        ["Place the model next to the real heater (WebXR / iOS Quick Look)", "todo", "Claude"],
+        ["AR hints: highlighted screws, removal arrows, 45° screen orientation", "todo", "Claude"],
+        ["Hands-free use: tablet stand, big buttons", "todo", "You + Claude"],
+        ["Evaluate precise overlay on the heater (model-target tracking)", "todo", "You + Claude"]
+      ] },
+    { "name": "Pilot and rollout", "part": "Combustion chamber",
+      "desc": "Try it with real service partners, then widen to more models and languages.",
+      "tasks": [
+        ["Test with 2–3 service partners and collect feedback", "todo", "You"],
+        ["Languages for service partners", "todo", "Claude"],
+        ["Add AIR-4D, AIR-8D and AIR-9D guides", "todo", "You + Claude"],
+        ["Spare-parts and warranty links from the serial number", "todo", "Claude"],
+        ["Send manual corrections to technical documentation (4.2/4.3 titles, Fig. 15 twice, 5.4 section ref)", "todo", "You"]
+      ] }
+  ],
+  "needed": [
+    ["GitHub repo", "Create engineeringautoterm/autoterm-repair-guide, or give this session GitHub access, then link it to Netlify."],
+    ["Torques and fasteners", "Heater mounting fasteners and torque; bushing torque; glow plug torque."],
+    ["Internal scans as PLY", "Re-export with colour, table cut off. The real HE part 3 (part 4 is a copy of it)."],
+    ["Inner-part CAD from R&D", "Glow plug, bushing, screen, chamber, blower, control unit: STL or GLB per part, in assembled position."],
+    ["Step photos", "One photo for each disassembly step."]
+  ]
+}

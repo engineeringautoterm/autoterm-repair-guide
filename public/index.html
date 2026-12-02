@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AT Repair Guide</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/styles.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/three.module.min.js",
+  "three/addons/": "./vendor/three/addons/"
+} }
+</script>
+</head>
+<body>
+<div class="bar">
+  <button class="back" id="back" type="button" hidden aria-label="Back">←</button>
+  <a class="brand" href="#home"><b>AT <i>Repair</i></b></a><span class="sp"></span>
+  <span class="chip">AIR-2D</span><a class="chip link" href="roadmap.html">Roadmap</a>
+</div>
+
+<div class="wrap">
+  <p class="loaderr" id="loaderr" hidden></p>
+
+  <!-- HOME -->
+  <section class="view" id="v-home" hidden>
+    <div class="hhead">
+      <div>
+        <h1>What's wrong with the heater?</h1>
+        <p>Enter the fault code from the controller. You'll get the likely causes and, where there is one, a 3D step-by-step repair.</p>
+      </div>
+      <form class="codebox" id="codeform" novalidate>
+        <label for="code">Fault code</label>
+        <div class="crow"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="09" autocomplete="off"><button class="btn" type="submit">Look up</button></div>
+        <p class="err" id="codeerr" aria-live="polite"></p>
+        <div class="quick" id="quick"></div>
+      </form>
+    </div>
+    <h2 class="sec">Heater</h2>
+    <div class="models">
+      <span class="model on">AIR-2D<small>12 V / 24 V</small></span>
+      <span class="model">AIR-4D<small>coming</small></span><span class="model">AIR-8D<small>coming</small></span><span class="model">AIR-9D<small>coming</small></span>
+    </div>
+    <h2 class="sec">Repair guides</h2>
+    <div class="cards" id="guides"></div>
+    <p class="proto">Built from the AIR repair manual (v11.2017). Casing, grilles, hooks and mounting flange are the real CAD; the parts inside are placeholders until the scans are done. Values marked <span class="tbd">to fill</span> are not in the manual yet.</p>
+  </section>
+
+  <!-- FAULT -->
+  <section class="view" id="v-code" hidden>
+    <div class="fhead"><span class="fcode" id="fc"></span><h1 id="ft"></h1></div>
+    <p class="fnote" id="fn"></p>
+    <ul class="causes" id="fcauses"></ul>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="view" id="v-guide" hidden>
+    <div class="g">
+      <div class="stage" id="stage">
+        <canvas id="cv" aria-label="3D view of the AIR-2D heater; drag to turn, pinch to zoom"></canvas>
+        <span class="lab" id="stagelab">Loading 3D…</span>
+        <span class="lab2" id="hlname" hidden></span>
+        <button class="reset" id="camreset" type="button" aria-label="Reset the 3D view">⟲</button>
+      </div>
+      <div>
+        <div class="dots" id="dots" role="group" aria-label="Steps"></div>
+        <article class="step" id="step" aria-live="polite"></article>
+        <div class="nav"><button class="ghost" id="prev" type="button">← Back</button><button class="btn" id="next" type="button">Next step →</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.netlify/
+__pycache__/
+# large scan files live with the owner, not in git
+*.stl
+*.ply
+scans/

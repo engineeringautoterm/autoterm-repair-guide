@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repair Guide Roadmap</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: workshop energy — bold, warm, exact
+   IDEA: an exploded assembly drawing; every finished phase slides one heater part back into place
+   PICTURE: line drawing of an air heater in the flame-orange hero, parts exploded by what is left to do
+   COLOUR and TYPE: flame orange field, ink black, white; electric blue only for "in progress"; Archivo + Inter
+   LAYOUT: orange hero (title, giant %, drawing), phase blocks with gauges and owner filter, "needed from you" tickets */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#141110);--ink:light-dark(#17110e,#f4ece7);--mut:light-dark(#6b5d55,#b3a59c);
+ --line:light-dark(#eadfd8,#2e2522);--flame:light-dark(#ff5a1f,#d4460f);--onf:#17110e;
+ --soft:light-dark(#fff1ea,#211916);--now:light-dark(#1d5cff,#6f9bff);--todo:light-dark(#e6dcd6,#3a2f2b);--done:light-dark(#17110e,#f4ece7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,Inter,sans-serif}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.in{max-width:1180px;margin:auto}
+.hero{background:var(--flame);color:var(--onf)}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,56px);align-items:center}
+.kick{font-weight:600;font-size:15px;margin:0 0 10px;opacity:.8}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.02;margin:0 0 14px;font-weight:900;text-wrap:balance;letter-spacing:-.01em}
+.lead{margin:0 0 26px;max-width:46ch;font-size:17px}
+.big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.big b{font:900 clamp(72px,12vw,132px)/.85 Archivo,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.big span{font-weight:600;max-width:16ch}
+.gauge{height:16px;border-radius:999px;background:rgba(23,17,14,.18);overflow:hidden;display:flex}
+.gauge i{display:block;height:100%}
+.gauge .d{background:var(--onf)}.gauge .n{background:#1d5cff}
+.fig{position:relative;aspect-ratio:600/400;width:100%}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cap{font-size:14px;margin:8px 0 0;opacity:.85}
+.part{transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.part .s{stroke:var(--onf);stroke-width:2.4;stroke-linejoin:round}
+.part .ghost{stroke-dasharray:6 5}
+.bad circle{fill:var(--onf)}.bad text{fill:#fff;font:800 14px Archivo,sans-serif;text-anchor:middle}
+.tools{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.tools h2{font-size:clamp(28px,3.4vw,36px);margin:0;line-height:1.05}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+.phase{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,3vw,40px);padding:28px 0;border-top:2px solid var(--ink)}
+.phase:first-of-type{border-top:0}
+.ph h3{margin:0 0 6px;font-size:24px;line-height:1.1}
+.ph .fits{font-size:14px;color:var(--mut);margin:0 0 14px}
+.ph .num{font-size:56px;font-weight:900;line-height:.9;font-variant-numeric:tabular-nums}
+.ph .num small{font-size:16px;font-weight:700;color:var(--mut);margin-left:6px}
+.ph .gauge{background:var(--todo);height:10px;margin:12px 0 10px}
+.ph .gauge .d{background:var(--done)}.ph .gauge .n{background:var(--now)}
+.ph p{margin:0;color:var(--mut);font-size:15px}
+ul{list-style:none;margin:0;padding:0}
+.tasks li{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.tasks li[hidden]{display:none}
+.st{font:700 13px Inter,sans-serif;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.st::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--mut)}
+.done .st::before{background:var(--done);border-color:var(--done)}
+.now .st{color:var(--now)}.now .st::before{border-color:var(--now);background:var(--now);box-shadow:0 0 0 4px color-mix(in srgb,var(--now) 25%,transparent)}
+.todo .st{color:var(--mut)}
+.done .t{text-decoration:line-through;text-decoration-thickness:1.5px;color:var(--mut)}
+.who{font-size:13px;font-weight:600;white-space:nowrap;border-radius:999px;padding:3px 10px;background:var(--soft)}
+.empty{color:var(--mut);font-size:15px;padding:12px 0}
+.need{background:var(--soft)}
+.need h2{font-size:clamp(28px,3.4vw,36px);margin:0 0 18px;line-height:1.05}
+.tix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.tix li{background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:16px 18px;display:grid;gap:6px;align-content:start}
+.tix b{font:800 18px/1.2 Archivo,sans-serif}
+.tix span{color:var(--mut);font-size:15px}
+.tix em{font-style:normal;font:900 15px Archivo,sans-serif;color:var(--flame)}
+.note{font-size:13px;color:var(--mut);margin:22px 0 0}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr)}.phase{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.tasks li{grid-template-columns:minmax(0,1fr) auto}.tasks .st{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.part{transition:none}}
+</style></head><body>
+
+<header class="band hero">
+  <div class="in">
+    <div>
+      <p class="kick" id="kick">Autoterm · service project</p>
+      <h1>AR repair guide roadmap</h1>
+      <p class="lead" style="margin-top:-8px"><a href="./" style="color:inherit;font-weight:700">← Open the repair guide</a></p>
+      <p class="lead">Scan the heater, enter the fault code, follow a 3D step-by-step repair. AR comes after the guide works.</p>
+      <div class="big"><b id="pct">0%</b><span id="cnt"></span></div>
+      <div class="gauge" id="obar" role="img" aria-label="Overall progress"></div>
+    </div>
+    <div>
+      <div class="fig">
+        <svg viewBox="-20 0 600 400" role="img" aria-label="Exploded air heater: each finished phase moves one part back into place">
+          <g aria-hidden="true">
+            <!-- heat exchanger: fixed base -->
+            <rect class="s" x="150" y="210" width="250" height="100" rx="8" fill="#fff" stroke="#17110e" stroke-width="2.4"/>
+            <g stroke="#17110e" stroke-width="1.4" opacity=".55" id="fins"></g>
+          </g>
+          <g id="parts"></g>
+        </svg>
+      </div>
+      <p class="cap">Each finished phase fits one part back onto the heater.</p>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="in">
+    <div class="tools">
+      <h2>Five phases to a working guide</h2>
+      <div class="seg" role="group" aria-label="Show tasks for">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="You" aria-pressed="false">On you</button>
+        <button type="button" data-f="Claude" aria-pressed="false">On Claude</button>
+      </div>
+    </div>
+    <div id="phases"></div>
+  </div>
+</main>
+
+<section class="band need" aria-label="Needed from you">
+  <div class="in">
+    <h2>Needed from you</h2>
+    <ul class="tix" id="need"></ul>
+    <p class="note" id="asof"></p>
+  </div>
+</section>
+
+<script>
+{
+fetch('data/roadmap.json').then(r=>r.json()).then(R=>{
+const P=R.phases.map(p=>({n:p.name,part:p.part,d:p.desc,t:p.tasks})),N=R.needed;
+document.getElementById('asof').textContent=`Status as of ${R.asOf}. In-progress tasks count as half done. Ask Claude to update data/roadmap.json as things move.`;
+document.getElementById('kick').textContent=`Autoterm · service project · started ${R.started}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sc=s=>s==='done'?1:s==='now'?.5:0;
+const pctOf=t=>t.reduce((a,x)=>a+sc(x[1]),0)/t.length;
+const all=P.flatMap(p=>p.t),tot=all.length,dn=all.filter(t=>t[1]==='done').length,nw=all.filter(t=>t[1]==='now').length;
+const bar=(d,n,t)=>`<i class="d" style="width:${d/t*100}%"></i><i class="n" style="width:${n/t*100}%"></i>`;
+const LBL={done:'Done',now:'Now',todo:'Planned'};
+
+document.getElementById('pct').textContent=Math.round(pctOf(all)*100)+'%';
+document.getElementById('cnt').textContent=`${dn} of ${tot} tasks done · ${nw} in progress`;
+document.getElementById('obar').innerHTML=bar(dn,nw,tot);
+
+/* drawing: fins, then one part per phase, exploded by what is left */
+let f='';for(let x=168;x<=384;x+=16)f+=`<line x1="${x}" y1="220" x2="${x}" y2="300"/>`;
+document.getElementById('fins').innerHTML=f;
+const blades=[0,60,120,180,240,300].map(a=>`<path class="s" d="M440 260 q 14 -30 0 -40" transform="rotate(${a} 440 260)" fill="none"/>`).join('');
+const G=[
+ {dx:70,dy:-72,bx:236,by:160,shape:`<rect class="s B" x="230" y="168" width="120" height="38" rx="6"/><rect class="s" x="246" y="160" width="16" height="8" fill="none"/><rect class="s" x="272" y="160" width="16" height="8" fill="none"/>`},
+ {dx:0,dy:-110,bx:110,by:150,shape:`<path class="s B" d="M95 300 L95 190 Q95 140 145 140 L455 140 Q500 140 500 190 L500 300" data-a=".22"/>`},
+ {dx:56,dy:8,bx:404,by:222,shape:`<circle class="s B" cx="440" cy="260" r="46"/>${blades}<circle class="s" cx="440" cy="260" r="9" fill="#17110e"/>`},
+ {dx:-42,dy:0,bx:48,by:240,shape:`<rect class="s B" x="40" y="254" width="70" height="12" rx="4"/><rect class="s B" x="86" y="247" width="16" height="26" rx="2"/>`},
+ {dx:-40,dy:72,bx:112,by:300,shape:`<rect class="s B" x="105" y="232" width="60" height="56" rx="10"/><path class="s" d="M135 276 q -12 -14 0 -30 q 12 16 0 30z" fill="#ff5a1f"/>`}];
+const pp=P.map(p=>pctOf(p.t));
+document.getElementById('parts').innerHTML=G.map((g,i)=>{const p=pp[i],a=(+((g.shape.match(/data-a="([.\d]+)"/)||[])[1]||1));
+ const shape=g.shape.replace(/class="s B"/g,`class="s${p<1?' ghost':''}" fill="#fff" fill-opacity="${(0.12+0.88*p)*a}"`);
+ return`<g class="part" data-i="${i}" style="transform:translate(${g.dx}px,${g.dy}px)">${shape}<g class="bad"><circle cx="${g.bx}" cy="${g.by}" r="13"/><text x="${g.bx}" y="${g.by+5}">${i+1}</text></g></g>`}).join('');
+requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelectorAll('.part').forEach(el=>{const g=G[+el.dataset.i],r=1-pp[+el.dataset.i];el.style.transform=`translate(${g.dx*r}px,${g.dy*r}px)`})}));
+
+/* phases */
+const render=flt=>{
+ document.getElementById('phases').innerHTML=P.map((p,i)=>{
+  const d=p.t.filter(t=>t[1]==='done').length,n=p.t.filter(t=>t[1]==='now').length;
+  const rows=p.t.map(t=>{const show=flt==='all'||t[2].includes(flt);
+   return`<li class="${t[1]}"${show?'':' hidden'}><span class="st">${LBL[t[1]]}</span><span class="t">${esc(t[0])}</span><span class="who">${esc(t[2])}</span></li>`}).join('');
+  const any=p.t.some(t=>flt==='all'||t[2].includes(flt));
+  return`<section class="phase"><div class="ph"><h3>${i+1} · ${esc(p.n)}</h3><p class="fits">Fits part ${i+1}: ${esc(p.part.toLowerCase())}</p>
+   <div class="num">${Math.round(pctOf(p.t)*100)}%<small>${d}/${p.t.length}</small></div>
+   <div class="gauge">${bar(d,n,p.t.length)}</div><p>${esc(p.d)}</p></div>
+   <ul class="tasks">${rows}${any?'':'<li class="empty">Nothing here for this filter.</li>'}</ul></section>`}).join('');
+};
+let cur='all';try{cur=localStorage.getItem('arRoadF')||'all'}catch(e){}
+const btns=[...document.querySelectorAll('.seg button')];
+const setF=v=>{cur=v;btns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===v)));render(v);try{localStorage.setItem('arRoadF',v)}catch(e){}};
+btns.forEach(b=>b.addEventListener('click',()=>setF(b.dataset.f)));
+setF(btns.some(b=>b.dataset.f===cur)?cur:'all');
+
+document.getElementById('need').innerHTML=N.map((x,i)=>`<li><em>#${i+1}</em><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('');
+}).catch(()=>{document.getElementById('asof').textContent='Could not load data/roadmap.json.'});
+}
+</script></body></html>

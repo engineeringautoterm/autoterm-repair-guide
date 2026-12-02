@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AT Repair Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: workshop tool — calm, big, readable with dirty hands
+   IDEA: a service technician's job card that you flip step by step
+   PICTURE: the live 3D heater on top, parts lifting away as you go
+   COLOUR and TYPE: white sheet, ink, Autoterm-style flame orange for actions and the highlighted part; Archivo + Inter
+   LAYOUT: app bar, then home (heater, fault code, guides) / fault card / guide (3D + step card + big prev/next) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131110);--ink:light-dark(#17110e,#f3ebe6);--mut:light-dark(#6b5d55,#b1a39a);
+ --line:light-dark(#ebe2dc,#2e2623);--soft:light-dark(#f7f2ef,#1d1816);--flame:#ff5a1f;--flame-ink:light-dark(#c63d0b,#ff8a5c);
+ --ok:light-dark(#0f7b3f,#4cd08a);--bad:light-dark(#c1121f,#ff6b72);--tbd:light-dark(#8a5a00,#ffc15c);--tbdbg:light-dark(#fff3d6,#3a2c10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0}
+button,input{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:var(--bg);border-bottom:1px solid var(--line)}
+.bar b{font:900 18px Archivo,sans-serif}.bar b i{font-style:normal;color:var(--flame)}
+.bar .sp{flex:1}
+.chip{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.back{min-height:44px;min-width:44px;border:0;background:var(--soft);border-radius:12px;cursor:pointer;font-weight:700;padding:0 14px}
+.wrap{max-width:1100px;margin:auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 60px}
+.view[hidden]{display:none}
+.proto{font-size:13px;color:var(--mut);margin:18px 0 0}
+/* home */
+.hhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.hhead h1{font-size:clamp(34px,5vw,50px);font-weight:900;text-wrap:balance}
+.hhead p{color:var(--mut);margin:10px 0 0;max-width:44ch}
+.codebox{background:var(--soft);border-radius:20px;padding:20px}
+.codebox label{font-weight:700;display:block;margin-bottom:10px}
+.crow{display:flex;gap:10px}
+.crow input{flex:1;min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font:800 30px Archivo,sans-serif;padding:0 16px;width:100%;letter-spacing:.06em}
+.crow input:focus{outline:0;border-color:var(--flame)}
+.btn{min-height:52px;border:0;border-radius:14px;background:var(--flame);color:#1a0d06;font-weight:800;padding:0 22px;cursor:pointer}
+.btn:focus-visible,.back:focus-visible,.ghost:focus-visible,.cbtn:focus-visible,.card:focus-visible{outline:3px solid var(--flame-ink);outline-offset:2px}
+.ghost{min-height:52px;border:2px solid var(--ink);border-radius:14px;background:transparent;font-weight:700;padding:0 18px;cursor:pointer}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cbtn{min-height:44px;min-width:56px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font:800 17px Archivo,sans-serif;cursor:pointer}
+.err{color:var(--bad);font-weight:600;margin:10px 0 0;min-height:1.4em}
+h2.sec{font-size:24px;margin:34px 0 14px}
+.models{display:flex;gap:10px;flex-wrap:wrap}
+.model{border:2px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:800;font-family:Archivo,sans-serif}
+.model.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.model small{display:block;font:500 12px Inter,sans-serif;opacity:.75}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.card{display:grid;gap:6px;text-align:left;border:2px solid var(--ink);border-radius:18px;padding:18px;background:var(--bg);cursor:pointer}
+.card.off{border-color:var(--line);cursor:default;color:var(--mut)}
+.card h3{font-size:20px}.card span{color:var(--mut);font-size:15px}
+.card em{font-style:normal;font-weight:800;color:var(--flame-ink)}
+/* fault */
+.fhead{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.fcode{font:900 clamp(64px,10vw,96px)/.9 Archivo,sans-serif;color:var(--flame)}
+.fhead h1{font-size:clamp(26px,3.6vw,36px);max-width:22ch}
+.fnote{color:var(--mut);margin:6px 0 20px}
+.causes{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.causes li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.causes b{font-weight:700}.causes p{margin:0;color:var(--mut)}
+.causes .ref{font-size:13px;color:var(--mut);white-space:nowrap}
+.go{min-height:44px;border:0;border-radius:12px;background:var(--flame);color:#1a0d06;font-weight:800;padding:0 14px;cursor:pointer;white-space:nowrap}
+.tag8{font-size:12px;font-weight:700;background:var(--tbdbg);color:var(--tbd);padding:2px 8px;border-radius:999px;margin-left:8px;vertical-align:3px}
+/* guide */
+.g{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(16px,2.5vw,30px);align-items:start}
+.stage{position:sticky;top:76px;background:radial-gradient(circle at 50% 40%,light-dark(#fff,#2a2320),light-dark(#efe7e2,#151211));border-radius:20px;overflow:hidden;aspect-ratio:4/3.2}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.stage .lab{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--mut);background:var(--bg);padding:3px 9px;border-radius:999px}
+.stage .lab2{position:absolute;right:12px;top:10px;font-size:13px;font-weight:700;background:var(--flame);color:#1a0d06;padding:4px 10px;border-radius:999px}
+.stage .nogl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:var(--mut)}
+.dots{display:flex;gap:4px;margin:0 0 14px}
+.dots button{flex:1;height:8px;border:0;border-radius:4px;background:var(--line);padding:0;cursor:pointer}
+.dots button.d{background:var(--ink)}.dots button.c{background:var(--flame)}
+.sn{font-weight:700;color:var(--mut);font-size:14px;margin:0 0 4px}
+.step h2{font-size:clamp(26px,3vw,32px);margin-bottom:14px}
+.step ol{margin:0 0 16px;padding-left:22px}.step ol li{margin-bottom:8px}
+.warn{background:light-dark(#ffe8e3,#3a1714);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-weight:600}
+.warn::before{content:"Warning · ";color:var(--bad);font-weight:800}
+.info{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 14px;font-size:15px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0 0 16px;font-size:15px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:700}
+.tbd{display:inline-block;background:var(--tbdbg);color:var(--tbd);border-radius:8px;padding:0 8px;font-weight:700}
+.lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:16px}
+.lists h3{font-size:15px;margin-bottom:6px}.lists ul{margin:0;padding-left:18px;font-size:15px}
+.ref2{font-size:13px;color:var(--mut);margin:0 0 16px}
+.test{border:2px solid var(--ink);border-radius:16px;padding:14px 16px;margin:0 0 16px;display:grid;gap:10px}
+.test h3{font-size:17px}
+.test .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.test input{width:120px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:18px;font-weight:700;padding:0 12px}
+.test input:focus{outline:0;border-color:var(--flame)}
+.test .u{color:var(--mut);font-weight:600}
+.yn{min-height:44px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:700;padding:0 14px;cursor:pointer}
+.yn[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.v{font-weight:700;margin:0;min-height:1.5em}.v.ok{color:var(--ok)}.v.bad{color:var(--bad)}
+.nav{display:flex;gap:10px;position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)}
+.nav .btn{flex:1}
+@media(max-width:820px){.g{grid-template-columns:minmax(0,1fr)}.stage{position:relative;top:0;aspect-ratio:4/3}.hhead{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.causes li{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="bar">
+  <button class="back" id="back" type="button" hidden aria-label="Back">←</button>
+  <b>AT <i>Repair</i></b><span class="sp"></span><span class="chip">AIR-2D</span><span class="chip">Prototype</span>
+</div>
+
+<div class="wrap">
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="hhead">
+      <div>
+        <h1>What's wrong with the heater?</h1>
+        <p>Enter the fault code from the controller. You'll get the likely causes and, where there is one, a 3D step-by-step repair.</p>
+      </div>
+      <form class="codebox" id="codeform" novalidate>
+        <label for="code">Fault code</label>
+        <div class="crow"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="09" autocomplete="off"><button class="btn" type="submit">Look up</button></div>
+        <p class="err" id="codeerr" aria-live="polite"></p>
+        <div class="quick" id="quick"></div>
+      </form>
+    </div>
+    <h2 class="sec">Heater</h2>
+    <div class="models">
+      <span class="model on">AIR-2D<small>12 V / 24 V</small></span>
+      <span class="model">AIR-4D<small>coming</small></span><span class="model">AIR-8D<small>coming</small></span><span class="model">AIR-9D<small>coming</small></span>
+    </div>
+    <h2 class="sec">Repair guides</h2>
+    <div class="cards" id="guides"></div>
+    <p class="proto">Prototype built from the AIR repair manual (v11.2017). The 3D heater is a placeholder until real scans arrive. Values marked <span class="tbd">to fill</span> are not in the manual yet.</p>
+  </section>
+
+  <!-- FAULT -->
+  <section class="view" id="v-code" hidden>
+    <div class="fhead"><span class="fcode" id="fc"></span><h1 id="ft"></h1></div>
+    <p class="fnote" id="fn"></p>
+    <ul class="causes" id="fcauses"></ul>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="view" id="v-guide" hidden>
+    <div class="g">
+      <div class="stage" id="stage"><canvas id="cv" aria-label="3D view of the AIR-2D heater; drag to turn, pinch to zoom"></canvas><span class="lab">Placeholder 3D · drag to turn</span><span class="lab2" id="hlname" hidden></span></div>
+      <div>
+        <div class="dots" id="dots" role="group" aria-label="Steps"></div>
+        <article class="step" id="step" aria-live="polite"></article>
+        <div class="nav"><button class="ghost" id="prev" type="button">← Back</button><button class="btn" id="next" type="button">Next step →</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+/* ---------- content (from AIR repair manual v11.2017) ---------- */
+const TBD='<span class="tbd">to fill</span>';
+const CAS=['clips','grids','casingU','casingL'];
+const GUIDES={'glow-plug':{title:'Glow plug and screen',sub:'Check, remove and replace the glow plug; replace the screen.',codes:'09, 13',steps:[
+ {t:'Safety and preparation',cam:'all',rm:[],hl:[],
+  d:['Let the heater finish its purge cycle before you disconnect power.','Do not connect or disconnect heater connectors with the power on.','Keep fire-fighting equipment at the workplace.'],
+  tools:['Thin flat screwdriver','Spanner S=27','Socket S=12','Multimeter','DC power supply, 9 V','Screen mandrel (manual Fig. 6)'],
+  parts:['New glow plug screen','O-rings and gasket, if worn'],ref:'Manual 2, 4.1'},
+ {t:'Remove the heater from the vehicle',cam:'all',rm:[],hl:['all'],
+  d:['Remove the heater from the vehicle.','If you can reach the glow plug with the heater installed, partial disassembly in the vehicle is allowed.'],
+  kv:[['Mounting fasteners',TBD],['Torque',TBD]],ref:'Manual 4, 4.1'},
+ {t:'Remove the casing clips',cam:'side',rm:[],hl:['clips'],
+  d:['Pry each clip out with a thin flat screwdriver.','Slide it left or right to release it fully.'],kv:[['Clips',TBD+' pcs']],ref:'Manual 4.1 a, Fig. 1'},
+ {t:'Remove the grilles',cam:'all',rm:['clips'],hl:['grids'],
+  d:['Turn each end grille in either direction and take it off.'],ref:'Manual 4.1 b'},
+ {t:'Remove the casing shells',cam:'all',rm:['clips','grids'],hl:['casingU','casingL'],
+  d:['Lift off the upper casing shell.','Take off the lower casing shell.'],ref:'Manual 4.1 c'},
+ {t:'Disconnect the glow plug',cam:'top',rm:CAS,hl:['conn'],
+  d:['Unplug the glow plug contacts from the control unit (contact 1 in manual Fig. 2).'],ref:'Manual 4.1, Fig. 2'},
+ {t:'Unscrew the glow plug',cam:'plug',rm:CAS,hl:['plug'],
+  d:['Hold the bushing with an S=27 spanner.','Turn the glow plug out with an S=12 socket.'],kv:[['Bushing','S=27'],['Glow plug','S=12']],ref:'Manual 4.1, Fig. 3'},
+ {t:'Test the glow plug',cam:'plug',rm:CAS.concat('plug'),hl:['plug'],test:'plug',
+  d:['Heating pattern: put the plug back on the control unit outside the bushing and start the heater. It must heat from the tip towards the middle.','Too weak: measure the control unit output at the glow plug connector. AIR-2D should get about 9 V. If not, replace the control unit.','Not heating: disconnect it and power it from a 9 V DC supply. Read the current after 30 s.'],
+  warn:'Test for no more than 90 s, and wait at least 180 s between tests.',ref:'Manual 5.1'},
+ {t:'Remove the bushing and check the screen',cam:'plug',rm:CAS.concat('plug'),hl:['bush','screen'],
+  d:['Turn the bushing out (S=27).','Check the screen for carbon deposits or clogging. If there are deposits, replace it.','Removed screens are usually damaged and cannot be reused.'],
+  info:'AIR-2D before January 2015: the screen sits directly in the combustion chamber. From January 2015: it sits in a bushing.',ref:'Manual 5.2, 5.8'},
+ {t:'Clean the glow plug hole',cam:'plug',rm:CAS.concat('plug','bush','screen'),hl:['cc'],
+  d:['Clean hole "A" on the cylindrical surface of the glow plug housing (bushing) before fitting the new screen.'],
+  info:'A clogged glow plug housing is one of the causes of code 13.',ref:'Manual 5.2, table 2'},
+ {t:'Fit the new screen',cam:'plug',rm:CAS.concat('plug','bush'),hl:['screen'],angle:true,
+  d:['Press the new screen in with the mandrel. It is an interference fit: push it all the way, until it touches the evaporator in the combustion chamber.','Turn it so the hole in the screen sits about 45° away from the fuel tube.'],
+  warn:'Do not drive the screen in with the bushing or the glow plug. A screen that is not fully in causes start-up faults.',
+  kv:[['Screen hole','≈45° from the fuel tube'],['Mandrel','Fig. 6: steel 40XH, HRC 45–50']],ref:'Manual 5.2, Fig. 5–6'},
+ {t:'Fit the bushing and glow plug',cam:'plug',rm:CAS,hl:['bush','plug'],
+  d:['Check the O-rings for wear and replace them if needed.','Screw in the bushing with its gasket (S=27).','Screw in the glow plug (S=12) while holding the bushing.'],
+  kv:[['Bushing torque',TBD],['Glow plug torque',TBD]],ref:'Manual 5.1, Fig. 3'},
+ {t:'Reconnect and close the casing',cam:'all',rm:[],hl:['conn','casingU','casingL','grids','clips'],
+  d:['Plug the glow plug back into the control unit.','Fit the lower and upper casing shells.','Fit the grilles, then the clips.'],ref:'Manual 4.1, reverse order'},
+ {t:'Test after repair',cam:'all',rm:[],hl:[],test:'final',
+  d:['Connect to 12 or 24 V and fuel, and prime the fuel line.','Start: the heater must run on minimum power for at least 10 minutes.','Step up from minimum to maximum and check that heat output rises.','At maximum, measure the values below.','Switch off. Fast LED blinking means the purge is running. Wait for slow blinking before cutting power.'],
+  info:'Test on the DV 1105.000 stand, or on the vehicle. On the vehicle, check it with the engine off and on.',ref:'Manual 7'}]}};
+
+const L=(g,s)=>({g,s});
+const CODES={
+ '01':{t:'Heat exchanger overheating',n:'The overheat sensor reads over 250 °C at the heat exchanger.',c:[
+  ['Blocked air inlet or outlet','Check that air can enter and leave freely.'],['Fan damaged or slow','Check the fan and how it runs.','5.6'],
+  ['Faulty temperature sensor','Check the sensor and replace if needed.','5.3–5.4'],['Carbon inside the heat exchanger','Inspect and clean the heat exchanger.','5.8–5.9']]},
+ '02':{t:'Control unit temperature over 55 °C',n:'Possible overheating at the intake sensor in the control unit.',c:[
+  ['Not cooled enough during the 5 min purge before start','Check the air inlet and outlet, then restart so it cools down.'],['Control unit overheating in operation','Replace the control unit.','5.7']]},
+ '04':{t:'Control unit temperature sensor faulty',n:'Same as code 06. The sensor is inside the control unit and cannot be replaced.',c:[['Sensor in the control unit failed','Replace the control unit.','5.7']]},
+ '05':{t:'Temperature sensor or flame indicator faulty',n:'On the AIR-2D this is the thermocouple overheat sensor.',c:[['Short circuit to the casing or open circuit in the sensor wiring','Check the sensor, replace if needed.','5.3, 5.5']]},
+ '07':{t:'Overheat sensor open circuit',n:'',c:[['Faulty sensor or oxidised contacts in the connector','Check the circuit for an open; clean oxidation from the contacts.','5.3']]},
+ '08':{t:'Flame failure during operation',n:'Same as code 29.',c:[
+  ['Not enough fuel, or faulty fuel pump','Check fuel lines for leaks or clogging, tighten clamps, check intake and exhaust, check pump output.','5.10'],
+  ['Faulty flame indicator','If the heater starts, check the flame indicator.','5.3, 5.5']]},
+ '09':{t:'Faulty glow plug',n:'Short circuit or open circuit, or a faulty control unit.',c:[
+  ['Glow plug faulty','Check the glow plug, replace if needed.','5.1',L('glow-plug',7)],['Control unit faulty','Check the control unit, replace if needed.','5.7']]},
+ '10':{t:'Blower motor below required speed',n:'',c:[['Bearing friction, impeller rubbing the shroud, or faulty motor','Check the motor; replace the air blower if needed.','5.6']]},
+ '11':{t:'Intake air temperature sensor faulty',m8:1,n:'',c:[['Sensor fault or oxidised contacts','Check wires and sensor.','5.4']]},
+ '12':{t:'Overvoltage shut-down',n:'Over 16 V on 12 V heaters, over 30 V on 24 V heaters.',c:[['Faulty voltage regulator','Check the battery terminals and wiring.']]},
+ '13':{t:'Heater does not start',n:'Two automatic start attempts failed.',c:[
+  ['No fuel in the tank','Fill the tank.'],['Wrong fuel grade for the cold','Replace the fuel; see the operation manual.'],
+  ['Not enough fuel supplied','Fix leaks or blockage; check the fuel pump.','5.10'],['Clogged exhaust or combustion air intake','Clean the intake and exhaust.'],
+  ['Glow plug not preheating enough, or faulty control unit','Check the glow plug and the control unit voltage.','5.1',L('glow-plug',7)],
+  ['Impeller rubbing the blower shroud','Replace the blower after confirming the fault.','5.6'],
+  ['Glow plug housing clogged','Clean the glow plug hole.','5.2',L('glow-plug',9)],
+  ['Screen clogged, or not pushed fully in','Replace the screen and fit it correctly.','5.2',L('glow-plug',8)]]},
+ '15':{t:'Low voltage shut-down',n:'Under 10 V on 12 V heaters, under 20 V on 24 V heaters.',c:[['Faulty battery','Check the battery; charge or replace it.']]},
+ '16':{t:'Sensor not cooled during purge',n:'Ventilation time exceeded during the 5 min purge before start.',c:[['Sensor not cooled enough','Check air inlet and outlet, check the fan, check the sensor.']]},
+ '17':{t:'Faulty fuel pump',n:'',c:[['Short or open circuit in the fuel pump wiring','Check the pump wiring; check the overheat sensor wire insulation.']]},
+ '20':{t:'No communication: controller → control unit',n:'Controller receives no data from the control unit.',c:[
+  ['Burnt fuses on the power harness','Check and replace fuses.'],['Bad connection','Check connectors and the green wire; clean oxidation.'],
+  ['Controller or harness faulty','Check them; if the controller works, replace the control unit.','5.11']]},
+ '27':{t:'Motor does not rotate',n:'',c:[['Damaged bearing or rotor, foreign objects','Check connectors and wiring to the motor board and control unit.','5.6']]},
+ '28':{t:'Motor speed not regulated',n:'The motor rotates, but its speed is not controlled.',c:[['Faulty motor control board or control unit','Replace the air blower.','5.6']]},
+ '29':{t:'Flame failure during operation',n:'Same as code 08.',c:[
+  ['Not enough fuel, or faulty fuel pump','Check fuel lines, clamps, intake and exhaust, and pump output.','5.10'],['Faulty flame indicator','If the heater starts, check the flame indicator.','5.3, 5.5']]},
+ '30':{t:'No communication: control unit → controller',n:'Control unit receives no data from the controller.',c:[
+  ['Bad connection','Check connectors and the white wire; clean oxidation.'],['Controller or harness faulty','Check them; if the controller works, replace the control unit.','5.11']]},
+ '31':{t:'Hot air outlet overheating',m8:1,n:'',c:[['Outlet temperature sensor switched the heater off','Check the temperature sensor.','5.4']]},
+ '32':{t:'Intake air sensor faulty',m8:1,n:'',c:[['Faulty sensor at air intake','Check wires and sensor.','5.4']]},
+ '33':{t:'Heater control blocked',m8:1,n:'"Overheating" repeated three times.',c:[['Repeated overheating','Unblock the heater as instructed.']]},
+ '34':{t:'Wrong component assembly',m8:1,n:'',c:[['A temperature sensor fitted in the wrong place','Check sensor locations and the sensors.','5.4']]},
+ '35':{t:'Flame failure: supply voltage drop',m8:1,n:'',c:[['Voltage drop, e.g. long use of the starter','Check battery and wiring.']]},
+ '36':{t:'Flame indicator temperature too high',m8:1,n:'',c:[['Faulty flame indicator or combustion chamber stabiliser','Check the flame indicator; inspect the combustion chamber.','5.5, 5.8']]},
+ '78':{t:'Flame failure during operation',n:'',c:[['Air bubble in fuel system, faulty fuel pump or flame indicator','Check fuel lines, tighten hose clamps, check intake and exhaust.']]}};
+CODES['06']=CODES['04'];
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- home ---------- */
+['09','13','01','05','10','15'].forEach(c=>{});
+$('quick').innerHTML=['09','13','01','05','10','08'].map(c=>`<button class="cbtn" type="button" data-c="${c}">${c}</button>`).join('');
+$('quick').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)location.hash='code-'+b.dataset.c});
+$('codeform').addEventListener('submit',e=>{e.preventDefault();let v=$('code').value.trim().replace(/\D/g,'');if(v.length===1)v='0'+v;
+ if(CODES[v]){$('codeerr').textContent='';location.hash='code-'+v}else $('codeerr').textContent=v?`Code ${v} is not in the AIR fault table.`:'Type the two-digit code first.'});
+$('guides').innerHTML=Object.entries(GUIDES).map(([id,g])=>`<button class="card" type="button" data-g="${id}"><h3>${esc(g.title)}</h3><span>${esc(g.sub)}</span><em>${g.steps.length} steps · codes ${esc(g.codes)}</em></button>`).join('')+
+ ['Overheat sensor (thermocouple)','Air blower','Control unit','Combustion chamber and heat exchanger'].map(t=>`<div class="card off"><h3>${esc(t)}</h3><span>Coming after the pilot</span></div>`).join('');
+$('guides').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){store.set('step:'+b.dataset.g,'0');location.hash='guide-'+b.dataset.g}});
+
+/* ---------- fault ---------- */
+function showCode(c){const f=CODES[c];$('fc').textContent=c;$('ft').innerHTML=esc(f.t)+(f.m8?'<span class="tag8">AIR-8D only</span>':'');
+ $('fn').textContent=f.n||'Likely causes, most common first.';
+ $('fcauses').innerHTML=f.c.map(x=>`<li><b>${esc(x[0])}</b><p>${esc(x[1])}</p>${x[3]?`<button class="go" type="button" data-g="${x[3].g}" data-s="${x[3].s}">Open guide →</button>`:`<span class="ref">${x[2]?'Manual '+esc(x[2]):''}</span>`}</li>`).join('');}
+$('fcauses').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){store.set('step:'+b.dataset.g,b.dataset.s);location.hash='guide-'+b.dataset.g}});
+
+/* ---------- guide ---------- */
+let gid=null,si=0;
+const names={clips:'Casing clips',grids:'Grilles',casingU:'Casing',casingL:'Casing',conn:'Glow plug connector',plug:'Glow plug',bush:'Bushing',screen:'Screen',cc:'Glow plug housing',all:'Whole heater'};
+function renderStep(){const g=GUIDES[gid],s=g.steps[si];store.set('step:'+gid,String(si));
+ $('dots').innerHTML=g.steps.map((x,i)=>`<button type="button" class="${i<si?'d':i===si?'c':''}" data-i="${i}" aria-label="Step ${i+1}: ${esc(x.t)}"${i===si?' aria-current="step"':''}></button>`).join('');
+ let h=`<p class="sn">Step ${si+1} of ${g.steps.length} · ${esc(g.title)}</p><h2>${esc(s.t)}</h2>`;
+ if(s.warn)h+=`<p class="warn">${esc(s.warn)}</p>`;
+ h+=`<ol>${s.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+ if(s.kv)h+=`<dl class="kv">${s.kv.map(k=>`<dt>${esc(k[0])}</dt><dd>${k[1].includes('class="tbd"')?k[1]:esc(k[1])}</dd>`).join('')}</dl>`;
+ if(s.tools||s.parts)h+=`<div class="lists">${s.tools?`<div><h3>Tools</h3><ul>${s.tools.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}${s.parts?`<div><h3>Parts to have ready</h3><ul>${s.parts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}</div>`;
+ if(s.test==='plug')h+=`<div class="test"><h3>Glow plug check</h3>
+  <div class="row"><span>Heats from the tip towards the middle?</span><button class="yn" type="button" data-pat="1" aria-pressed="false">Yes</button><button class="yn" type="button" data-pat="0" aria-pressed="false">No</button></div>
+  <div class="row"><label for="cur">Current after 30 s at 9 V</label><input id="cur" inputmode="decimal" placeholder="5.8"><span class="u">A · OK 5.2–6.78</span></div>
+  <p class="v" id="pv" aria-live="polite"></p></div>`;
+ if(s.test==='final')h+=`<div class="test"><h3>Values at maximum power</h3>
+  <div class="row"><label for="dt">Outlet – inlet</label><input id="dt" inputmode="decimal" placeholder="80"><span class="u">°C · 70–90</span></div>
+  <div class="row"><label for="ex">Exhaust gas</label><input id="ex" inputmode="decimal" placeholder="420"><span class="u">°C · max 500</span></div>
+  <div class="row"><label for="co">CO</label><input id="co" inputmode="decimal" placeholder="0.05"><span class="u">% · max 0.1</span></div>
+  <p class="v" id="fv" aria-live="polite"></p></div>`;
+ if(s.info)h+=`<p class="info">${esc(s.info)}</p>`;
+ h+=`<p class="ref2">${esc(s.ref)}</p>`;
+ $('step').innerHTML=h;
+ $('prev').disabled=si===0;$('prev').style.visibility=si===0?'hidden':'visible';
+ $('next').textContent=si===g.steps.length-1?'Finish ✓':'Next step →';
+ const hn=s.hl.length?names[s.hl[0]]:'';$('hlname').hidden=!hn;$('hlname').textContent=hn;
+ if(window.__scene)__scene.go(s);
+ bindTests();}
+function num(id){const v=parseFloat(($(id)||{}).value?.replace(',','.'));return isFinite(v)?v:null}
+function bindTests(){
+ let pat=null;
+ const pv=()=>{const el=$('pv');if(!el)return;const c=num('cur');let m=[],bad=false,ok=true;
+  if(pat===0){bad=true;m.push('Wrong heating pattern: the glow plug is faulty. Replace it.')}
+  if(c!=null){if(c<5.2||c>6.78){bad=true;m.push(`${c} A is outside 5.2–6.78 A: replace the glow plug.`)}else m.push(`${c} A is within range.`)}
+  if(pat==null||c==null)ok=false;
+  if(!bad&&ok)m.push('Glow plug is OK. Check the wires and the contacts on the control unit; if they are clean, try a known-good control unit.');
+  el.className='v '+(bad?'bad':ok?'ok':'');el.textContent=m.join(' ')};
+ document.querySelectorAll('[data-pat]').forEach(b=>b.addEventListener('click',()=>{pat=+b.dataset.pat;document.querySelectorAll('[data-pat]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));pv()}));
+ if($('cur'))$('cur').addEventListener('input',pv);
+ const fv=()=>{const el=$('fv');if(!el)return;const d=num('dt'),x=num('ex'),c=num('co');const m=[];let bad=false;
+  if(d!=null){if(d<70||d>90){bad=true;m.push(`ΔT ${d} °C outside 70–90.`)}}
+  if(x!=null&&x>500){bad=true;m.push(`Exhaust ${x} °C is over 500.`)}
+  if(c!=null&&c>0.1){bad=true;m.push(`CO ${c} % is over 0.1.`)}
+  const all=d!=null&&x!=null&&c!=null;
+  el.className='v '+(bad?'bad':all?'ok':'');el.textContent=bad?m.join(' ')+' Find the cause and repeat the test.':all?'All values in range. The heater passes.':''};
+ ['dt','ex','co'].forEach(i=>{if($(i))$(i).addEventListener('input',fv)});}
+$('dots').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){si=+b.dataset.i;renderStep()}});
+$('prev').addEventListener('click',()=>{if(si>0){si--;renderStep()}});
+$('next').addEventListener('click',()=>{if(si<GUIDES[gid].steps.length-1){si++;renderStep();window.scrollTo({top:0,behavior:'smooth'})}else location.hash='home'});
+document.addEventListener('keydown',e=>{if($('v-guide').hidden||e.target.tagName==='INPUT')return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()});
+
+/* ---------- 3D placeholder ---------- */
+function initScene(){
+ if(!window.THREE){$('stage').insertAdjacentHTML('beforeend','<div class="nogl">3D view could not load here. The steps still work.</div>');return}
+ const cv=$('cv'),T=THREE;let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('stage').insertAdjacentHTML('beforeend','<div class="nogl">3D needs WebGL.</div>');return}
+ r.setPixelRatio(Math.min(devicePixelRatio,2));
+ const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,500);cam.position.set(26,16,30);
+ const ctl=new T.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=10;ctl.maxDistance=80;
+ sc.add(new T.HemisphereLight(0xffffff,0x553322,.9));const dl=new T.DirectionalLight(0xffffff,.8);dl.position.set(10,20,14);sc.add(dl);
+ const M=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.2},o));
+ const P={};
+ function part(id,off){const g=new T.Group();g.userData={home:new T.Vector3(),off:new T.Vector3(...off),cur:0};sc.add(g);P[id]=g;return g}
+ const add=(g,geo,mat,pos,rot)=>{const m=new T.Mesh(geo,mat.clone());if(pos)m.position.set(...pos);if(rot)m.rotation.set(...rot);g.add(m);return m};
+ const R90=[0,0,Math.PI/2];
+ // fixed core: heat exchanger with fins, blower, control unit
+ const core=new T.Group();sc.add(core);
+ add(core,new T.BoxGeometry(16,6,6),M(0xa7adb4,{metalness:.6}),[1.5,0,0]);
+ for(let x=-6;x<=9;x+=1)add(core,new T.BoxGeometry(.18,7.8,7.8),M(0xc2c7cc,{metalness:.6}),[x,0,0]);
+ add(core,new T.CylinderGeometry(4.4,4.4,2.2,40),M(0x262626),[-13.4,0,0],R90);
+ add(core,new T.CylinderGeometry(1,1,2.4,20),M(0x111111),[-13.4,0,0],R90);
+ add(core,new T.BoxGeometry(7,1,4),M(0x2b2b2b),[2,4.4,0]);
+ add(core,new T.BoxGeometry(6.2,.2,3.4),M(0x1f6f3f),[2,5,0]);
+ // combustion chamber (highlightable as glow plug housing)
+ const cc=part('cc',[0,0,0]);add(cc,new T.CylinderGeometry(2.6,2.6,5.8,40),M(0x8d8f91,{metalness:.7,roughness:.35}),[-9.4,0,0],R90);
+ add(cc,new T.CylinderGeometry(1.15,1.15,.6,24),M(0x666a6e,{metalness:.7}),[-9.4,0,-2.6],[Math.PI/2,0,0]);
+ // connector + wire
+ const conn=part('conn',[0,3,0]);add(conn,new T.BoxGeometry(1,.7,1.2),M(0xf1f1f1),[-1.6,4.4,1.3]);
+ // glow plug parts along -Z
+ const RX=[Math.PI/2,0,0];
+ const bush=part('bush',[0,0,-5]);add(bush,new T.CylinderGeometry(1.25,1.25,1.2,6),M(0xb8bcc0,{metalness:.8,roughness:.3}),[-9.4,0,-3.5],RX);
+ const screen=part('screen',[0,0,-3]);add(screen,new T.CylinderGeometry(.55,.55,1.6,16,1,true),M(0xd0d0d0,{wireframe:true}),[-9.4,0,-2.2],RX);
+ const marker=new T.Group();marker.position.set(-9.4,0,-2.2);screen.add(marker);
+ const arm=add(marker,new T.CylinderGeometry(.08,.08,2.2,8),M(0xff5a1f,{emissive:0xff5a1f,emissiveIntensity:.6}),[0,1.1,0]);
+ marker.rotation.z=Math.PI/4;marker.visible=false;
+ const plug=part('plug',[0,0,-8]);
+ add(plug,new T.CylinderGeometry(.35,.35,3.4,16),M(0x9da3a8,{metalness:.8}),[-9.4,0,-3.6],RX);
+ add(plug,new T.CylinderGeometry(.72,.72,.8,6),M(0xd5d8db,{metalness:.8,roughness:.3}),[-9.4,0,-5.5],RX);
+ // casing
+ const cmat=M(0x1d1d1d,{side:T.DoubleSide,roughness:.7});
+ const cu=part('casingU',[0,9,0]);add(cu,new T.CylinderGeometry(6.1,6.1,30,48,1,true,0,Math.PI),cmat,[0,0,0],R90);
+ const cl=part('casingL',[0,-9,0]);add(cl,new T.CylinderGeometry(6.1,6.1,30,48,1,true,Math.PI,Math.PI),cmat,[0,0,0],R90);
+ const gr=part('grids',[0,0,0]);
+ [[-15,-1],[15,1]].forEach(([x,s])=>{const k=new T.Group();k.userData.sx=s;gr.add(k);
+  add(k,new T.TorusGeometry(5.9,.28,10,40),M(0x1d1d1d),[x,0,0],[0,Math.PI/2,0]);
+  for(let a=0;a<6;a++)add(k,new T.BoxGeometry(.25,11.6,.25),M(0x1d1d1d),[x,0,0],[a*Math.PI/6,0,0]);});
+ const clips=part('clips',[0,0,0]);
+ [[-9,1],[9,1],[-9,-1],[9,-1]].forEach(([x,s])=>{const m=add(clips,new T.BoxGeometry(1.6,.9,.7),M(0x3a3a3a),[x,0,6.1*s]);m.userData.sz=s});
+ // per-part highlight + explode
+ let goal=null,cur={rm:[],hl:[]},t0=performance.now();
+ const camPos={all:[[26,16,30],[0,0,0]],side:[[6,6,30],[0,0,0]],top:[[8,24,14],[0,2,0]],plug:[[-20,6,-18],[-9.4,0,-3]]};
+ __scene={go(s){cur=s;const c=camPos[s.cam]||camPos.all;goal={p:new T.Vector3(...c[0]),t:new T.Vector3(...c[1])};marker.visible=!!s.angle}};
+ ctl.addEventListener('start',()=>{goal=null});
+ const flame=new T.Color(0xff5a1f);
+ function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ new ResizeObserver(size).observe(cv);size();
+ (function loop(){requestAnimationFrame(loop);if($('v-guide').hidden)return;
+  const t=(performance.now()-t0)/1000,pulse=.45+.35*Math.sin(t*4);
+  for(const id in P){const g=P[id],out=cur.rm.includes(id)?1:0;g.userData.cur+=(out-g.userData.cur)*.08;const k=g.userData.cur;
+   if(id==='grids')g.children.forEach(ch=>ch.position.x=ch.userData.sx*6*k);
+   else if(id==='clips')g.children.forEach(m=>{m.position.z=6.1*m.userData.sz+3*k*m.userData.sz});
+   else g.position.copy(g.userData.off).multiplyScalar(k);
+   const hl=cur.hl.includes(id)||cur.hl.includes('all');
+   g.traverse(o=>{if(o.isMesh){o.material.emissive=o.material.emissive||new T.Color();if(hl&&!cur.hl.includes('all'))o.material.emissive.copy(flame).multiplyScalar(pulse);else o.material.emissive.setRGB(0,0,0);
+    o.material.transparent=true;o.material.opacity=k>.98&&id.startsWith('casing')?0:1-k*.35;o.visible=!(k>.98&&(id.startsWith('casing')||id==='grids'||id==='clips'))}});}
+  if(goal){cam.position.lerp(goal.p,.06);ctl.target.lerp(goal.t,.06);if(cam.position.distanceTo(goal.p)<.05)goal=null}
+  ctl.update();r.render(sc,cam)})();
+}
+
+/* ---------- routing ---------- */
+function route(){const h=location.hash.slice(1)||'home';let v='home';
+ if(h.startsWith('code-')&&CODES[h.slice(5)]){v='code';showCode(h.slice(5))}
+ else if(h.startsWith('guide-')&&GUIDES[h.slice(6)]){v='guide';gid=h.slice(6);si=Math.min(+store.get('step:'+gid,'0')||0,GUIDES[gid].steps.length-1);if(!window.__scene)initScene();renderStep()}
+ ['home','code','guide'].forEach(x=>$('v-'+x).hidden=x!==v);$('back').hidden=v==='home';window.scrollTo(0,0)}
+$('back').addEventListener('click',()=>{history.length>1?history.back():location.hash='home'});
+window.addEventListener('hashchange',route);route();
+}
+</script></body></html>

@@ -1,0 +1,330 @@
+{
+  "id": "glow-plug",
+  "model": "AIR-2D",
+  "title": "Glow plug and screen",
+  "summary": "Check, remove and replace the glow plug; replace the screen.",
+  "codes": [
+    "09",
+    "13"
+  ],
+  "source": "AIR repair manual v11.2017",
+  "steps": [
+    {
+      "id": "safety",
+      "title": "Safety and preparation",
+      "camera": "all",
+      "remove": [],
+      "highlight": [],
+      "instructions": [
+        "Let the heater finish its purge cycle before you disconnect power.",
+        "Do not connect or disconnect heater connectors with the power on.",
+        "Keep fire-fighting equipment at the workplace."
+      ],
+      "tools": [
+        "Thin flat screwdriver",
+        "Spanner S=27",
+        "Socket S=12",
+        "Multimeter",
+        "DC power supply, 9 V",
+        "Screen mandrel (manual Fig. 6)"
+      ],
+      "parts": [
+        "New glow plug screen",
+        "O-rings and gasket, if worn"
+      ],
+      "ref": "Manual 2, 4.1"
+    },
+    {
+      "id": "remove-heater",
+      "title": "Remove the heater from the vehicle",
+      "camera": "all",
+      "remove": [],
+      "highlight": [
+        "all"
+      ],
+      "instructions": [
+        "Remove the heater from the vehicle.",
+        "If you can reach the glow plug with the heater installed, partial disassembly in the vehicle is allowed."
+      ],
+      "values": [
+        {
+          "label": "Mounting fasteners",
+          "value": null
+        },
+        {
+          "label": "Torque",
+          "value": null
+        }
+      ],
+      "ref": "Manual 4, 4.1"
+    },
+    {
+      "id": "remove-clips",
+      "title": "Remove the casing clips (hooks)",
+      "camera": "side",
+      "remove": [],
+      "highlight": [
+        "hooks"
+      ],
+      "instructions": [
+        "Pry each clip (hook) out with a thin flat screwdriver.",
+        "Slide it off along the casing, away from the heater, to release it fully."
+      ],
+      "values": [
+        {
+          "label": "Clips",
+          "value": "4 per heater"
+        }
+      ],
+      "ref": "Manual 4.1 a, Fig. 1"
+    },
+    {
+      "id": "remove-grilles",
+      "title": "Remove the grilles",
+      "camera": "all",
+      "remove": [
+        "hooks"
+      ],
+      "highlight": [
+        "grilles"
+      ],
+      "instructions": [
+        "Turn each end grille in either direction and take it off."
+      ],
+      "ref": "Manual 4.1 b"
+    },
+    {
+      "id": "remove-casing",
+      "title": "Remove the casing shells",
+      "camera": "all",
+      "remove": [
+        "hooks",
+        "grilles"
+      ],
+      "highlight": [
+        "casing_upper",
+        "casing_lower"
+      ],
+      "instructions": [
+        "Lift off the upper casing shell.",
+        "Take off the lower casing shell."
+      ],
+      "ref": "Manual 4.1 c"
+    },
+    {
+      "id": "disconnect-plug",
+      "title": "Disconnect the glow plug",
+      "camera": "top",
+      "remove": [
+        "hooks",
+        "grilles",
+        "casing_upper",
+        "casing_lower"
+      ],
+      "highlight": [
+        "connector"
+      ],
+      "instructions": [
+        "Unplug the glow plug contacts from the control unit (contact 1 in manual Fig. 2)."
+      ],
+      "ref": "Manual 4.1, Fig. 2"
+    },
+    {
+      "id": "unscrew-plug",
+      "title": "Unscrew the glow plug",
+      "camera": "plug",
+      "remove": [
+        "hooks",
+        "grilles",
+        "casing_upper",
+        "casing_lower"
+      ],
+      "highlight": [
+        "glow_plug"
+      ],
+      "instructions": [
+        "Hold the bushing with an S=27 spanner.",
+        "Turn the glow plug out with an S=12 socket."
+      ],
+      "values": [
+        {
+          "label": "Bushing",
+          "value": "S=27"
+        },
+        {
+          "label": "Glow plug",
+          "value": "S=12"
+        }
+      ],
+      "ref": "Manual 4.1, Fig. 3"
+    },
+    {
+      "id": "test-plug",
+      "title": "Test the glow plug",
+      "camera": "plug",
+      "remove": [
+        "hooks",
+        "grilles",
+        "casing_upper",
+        "casing_lower",
+        "glow_plug"
+      ],
+      "highlight": [
+        "glow_plug"
+      ],
+      "warning": "Test for no more than 90 s, and wait at least 180 s between tests.",
+      "instructions": [
+        "Heating pattern: put the plug back on the control unit outside the bushing and start the heater. It must heat from the tip towards the middle.",
+        "Too weak: measure the control unit output at the glow plug connector. AIR-2D should get about 9 V. If not, replace the control unit.",
+        "Not heating: disconnect it and power it from a 9 V DC supply. Read the current after 30 s."
+      ],
+      "check": "glow-plug",
+      "ref": "Manual 5.1"
+    },
+    {
+      "id": "check-screen",
+      "title": "Remove the bushing and check the screen",
+      "camera": "plug",
+      "remove": [
+        "hooks",
+        "grilles",
+        "casing_upper",
+        "casing_lower",
+        "glow_plug"
+      ],
+      "highlight": [
+        "bushing",
+        "screen"
+      ],
+      "instructions": [
+        "Turn the bushing out (S=27).",
+        "Check the screen for carbon deposits or clogging. If there are deposits, replace it.",
+        "Removed screens are usually damaged and cannot be reused."
+      ],
+      "info": "AIR-2D before January 2015: the screen sits directly in the combustion chamber. From January 2015: it sits in a bushing.",
+      "ref": "Manual 5.2, 5.8"
+    },
+    {
+      "id": "clean-hole",
+      "title": "Clean the glow plug hole",
+      "camera": "plug",
+      "remove": [
+        "hooks",
+        "grilles",
+        "casing_upper",
+        "casing_lower",
+        "glow_plug",
+        "bushing",
+        "screen"
+      ],
+      "highlight": [
+        "plug_housing"
+      ],
+      "instructions": [
+        "Clean hole \"A\" on the cylindrical surface of the glow plug housing (bushing) before fitting the new screen."
+      ],
+      "info": "A clogged glow plug housing is one of the causes of code 13.",
+      "ref": "Manual 5.2, table 2"
+    },
+    {
+      "id": "fit-screen",
+      "title": "Fit the new screen",
+      "camera": "plug",
+      "remove": [
+        "hooks",
+        "grilles",
+        "casing_upper",
+        "casing_lower",
+        "glow_plug",
+        "bushing"
+      ],
+      "highlight": [
+        "screen"
+      ],
+      "warning": "Do not drive the screen in with the bushing or the glow plug. A screen that is not fully in causes start-up faults.",
+      "instructions": [
+        "Press the new screen in with the mandrel. It is an interference fit: push it all the way, until it touches the evaporator in the combustion chamber.",
+        "Turn it so the hole in the screen sits about 45° away from the fuel tube."
+      ],
+      "values": [
+        {
+          "label": "Screen hole",
+          "value": "≈45° from the fuel tube"
+        },
+        {
+          "label": "Mandrel",
+          "value": "Fig. 6: steel 40XH, HRC 45–50"
+        }
+      ],
+      "screenAngleMarker": true,
+      "ref": "Manual 5.2, Fig. 5–6"
+    },
+    {
+      "id": "refit-plug",
+      "title": "Fit the bushing and glow plug",
+      "camera": "plug",
+      "remove": [
+        "hooks",
+        "grilles",
+        "casing_upper",
+        "casing_lower"
+      ],
+      "highlight": [
+        "bushing",
+        "glow_plug"
+      ],
+      "instructions": [
+        "Check the O-rings for wear and replace them if needed.",
+        "Screw in the bushing with its gasket (S=27).",
+        "Screw in the glow plug (S=12) while holding the bushing."
+      ],
+      "values": [
+        {
+          "label": "Bushing torque",
+          "value": null
+        },
+        {
+          "label": "Glow plug torque",
+          "value": null
+        }
+      ],
+      "ref": "Manual 5.1, Fig. 3"
+    },
+    {
+      "id": "close-casing",
+      "title": "Reconnect and close the casing",
+      "camera": "all",
+      "remove": [],
+      "highlight": [
+        "connector",
+        "casing_upper",
+        "casing_lower",
+        "grilles",
+        "hooks"
+      ],
+      "instructions": [
+        "Plug the glow plug back into the control unit.",
+        "Fit the lower and upper casing shells.",
+        "Fit the grilles, then the clips."
+      ],
+      "ref": "Manual 4.1, reverse order"
+    },
+    {
+      "id": "final-test",
+      "title": "Test after repair",
+      "camera": "all",
+      "remove": [],
+      "highlight": [],
+      "instructions": [
+        "Connect to 12 or 24 V and fuel, and prime the fuel line.",
+        "Start: the heater must run on minimum power for at least 10 minutes.",
+        "Step up from minimum to maximum and check that heat output rises.",
+        "At maximum, measure the values below.",
+        "Switch off. Fast LED blinking means the purge is running. Wait for slow blinking before cutting power."
+      ],
+      "check": "final",
+      "info": "Test on the DV 1105.000 stand, or on the vehicle. On the vehicle, check it with the engine off and on.",
+      "ref": "Manual 7"
+    }
+  ]
+}

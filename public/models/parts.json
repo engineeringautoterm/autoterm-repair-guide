@@ -1,0 +1,69 @@
+{
+  "casing_upper": {
+    "triangles": 48038
+  },
+  "grille_inlet": {
+    "triangles": 3498
+  },
+  "grille_outlet": {
+    "triangles": 3498
+  },
+  "mounting_flange": {
+    "triangles": 1900
+  },
+  "hook_1": {
+    "triangles": 2712,
+    "centre_m": [
+      0.1306,
+      0.0005,
+      0.0463
+    ],
+    "remove_dir": [
+      0.407,
+      0.0,
+      0.913
+    ]
+  },
+  "hook_2": {
+    "triangles": 2712,
+    "centre_m": [
+      0.1306,
+      0.0005,
+      -0.0458
+    ],
+    "remove_dir": [
+      0.411,
+      0.0,
+      -0.912
+    ]
+  },
+  "hook_3": {
+    "triangles": 2712,
+    "centre_m": [
+      -0.1301,
+      0.0005,
+      0.0463
+    ],
+    "remove_dir": [
+      -0.399,
+      0.0,
+      0.917
+    ]
+  },
+  "hook_4": {
+    "triangles": 2712,
+    "centre_m": [
+      -0.1301,
+      0.0005,
+      -0.0458
+    ],
+    "remove_dir": [
+      -0.402,
+      0.0,
+      -0.916
+    ]
+  },
+  "casing_lower": {
+    "triangles": 49498
+  }
+}

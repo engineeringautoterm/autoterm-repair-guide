@@ -1,0 +1,9 @@
+{
+  "guides": ["glow-plug"],
+  "coming": [
+    "Overheat sensor (thermocouple)",
+    "Air blower",
+    "Control unit",
+    "Combustion chamber and heat exchanger"
+  ]
+}
