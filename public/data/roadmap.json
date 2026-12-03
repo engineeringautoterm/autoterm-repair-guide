@@ -20,6 +20,8 @@
         ["Scan the bare heater as colour PLY (2d bare, 3 Dec)", "done", "You"],
         ["Fit the colour scan inside the CAD casing and put it in the app", "done", "Claude"],
         ["Confirm the glow plug position on the scan (brass hex, confirmed 3 Dec)", "done", "You"],
+        ["Glow plug wires as flexible 3D wires (bend when unplugged or when the plug comes out)", "done", "Claude"],
+        ["More wires made flexible (other harnesses), if useful", "todo", "Claude"],
         ["Photo at every disassembly step", "todo", "You"],
         ["Exploded step-by-step animations (casing done, internals to follow)", "now", "Claude"],
         ["Exploded views with numbered parts lists for manuals", "todo", "Claude"]

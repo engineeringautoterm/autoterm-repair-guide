@@ -11,6 +11,8 @@ Usage:
   are all inside one of the boxes (trims loose cable ends that would poke through the casing).
   Optional "cut_cylinders_mm": [{"centre": [x,y,z], "axis": [ax,ay,az], "radius": r, "from": t0, "to": t1}, ...]
   removes triangles with a corner in that cylinder (e.g. the bushing + glow plug, shown as separate parts in the app).
+  Optional "cut_tubes_mm": [{"points": [[x,y,z], ...], "radius": r}, ...] removes triangles with a corner within r of
+  that path (wires that the app redraws as flexible tubes).
   Optional "recolour_blue": [{"box_mm": [xmin,xmax,ymin,ymax,zmin,zmax], "to": [r,g,b]}, ...] turns blue points
   (e.g. tape or marker between the fins) inside the box into that colour, keeping their light and shade.
 - Output: glTF metres, vertex colours, simplified with quadric decimation.
@@ -121,6 +123,16 @@ def main():
     if dropped: print(f'dropped {dropped} vertices in small loose pieces')
     M = np.array(json.loads(Path(a.transform).read_text())['matrix_mm'], float)
     P = P @ M[:3, :3].T + M[:3, 3]
+    for tb in json.loads(Path(a.transform).read_text()).get('cut_tubes_mm', []):
+        from scipy.spatial import cKDTree
+        L = np.array(tb['points'], float); dense = [L[0]]
+        for p0, p1 in zip(L[:-1], L[1:]):
+            n = max(1, int(np.linalg.norm(p1 - p0) / 0.5)); dense += [p0 + (p1 - p0) * (i / n) for i in range(1, n + 1)]
+        near = cKDTree(np.array(dense)).query(P, distance_upper_bound=tb['radius'])[0] < tb['radius']
+        n0 = len(F); F = F[~near[F].any(1)]
+        used = np.unique(F); remap = -np.ones(len(P), np.int64); remap[used] = np.arange(len(used))
+        P, C, F = P[used], C[used], remap[F]
+        print(f'cut {n0 - len(F)} triangles along a {len(L)}-point wire path')
     for rc in json.loads(Path(a.transform).read_text()).get('recolour_blue', []):
         x0, x1, y0, y1, z0, z1 = rc['box_mm']
         inbox = (P[:, 0] >= x0) & (P[:, 0] <= x1) & (P[:, 1] >= y0) & (P[:, 1] <= y1) & (P[:, 2] >= z0) & (P[:, 2] <= z1)

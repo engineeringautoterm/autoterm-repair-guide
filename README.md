@@ -25,13 +25,13 @@ Opening `index.html` straight from disk won't work, because the browser blocks l
 | `public/data/guides/glow-plug.json` | The 14-step glow plug guide. `"value": null` shows as a yellow "to fill" tag |
 | `public/data/guides/index.json` | Which guides are live, and which show as "coming" |
 | `public/data/roadmap.json` | Roadmap tasks and status (`done` / `now` / `todo`) |
-| `public/models/` | GLBs made from the CAD, plus `parts.json` (hook slide-off directions) |
+| `public/models/` | GLBs made from the CAD, the colour scan `internals_scan.glb`, `parts.json` (hook slide-off directions), `wires.json` (flexible glow plug wires) |
 | `public/src/app.js` | Routing, fault lookup, step viewer, checks |
 | `public/src/scene.js` | three.js scene: loads the GLBs (CAD casing + colour scan), glow plug parts, explode/highlight, camera presets |
 | `public/vendor/three/` | three.js r170 (kept in the repo, so no CDN is needed) |
 | `scripts/cad_to_glb.py` | 3MF → GLB converter (numpy only) |
 | `scripts/scan_to_glb.py` | Colour scan (PLY) → aligned, simplified GLB (numpy, scipy, fast-simplification) |
-| `source/scans/*.transform.json` | Scan alignment: raw scan mm → app frame, trim boxes, cut cylinders |
+| `source/scans/*.transform.json` | Scan alignment: raw scan mm → app frame, trim boxes, cut cylinders, cut wire tubes |
 | `source/cad/` | CAD sources (3MF). Not published |
 | `reference/` | Repair manual PDF, first prototype, old roadmap snapshot. Not published |
 

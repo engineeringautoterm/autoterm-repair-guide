@@ -96,7 +96,31 @@ export async function createScene({ stage, canvas, label, resetBtn, isVisible })
   const j2 = add(conn, new THREE.CylinderGeometry(0.32, 0.32, 2.2, 16), sleeve.clone(), [-3.59, 2.88, 3.75]);   // joint along the heater
   j2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.09, -0.39, -0.91).normalize());
 
-  for (const id of ['connector', 'bushing', 'screen', 'glow_plug']) P[id].apply = slide(P[id].group, P[id].group.userData.off);
+  for (const id of ['bushing', 'screen', 'glow_plug']) P[id].apply = slide(P[id].group, P[id].group.userData.off);
+
+  // flexible glow plug wires (models/wires.json, traced from the scan and cut out of it).
+  // Start of each wire follows the glow plug; when 'connector' is removed the joint end is pulled off by endPull_mm.
+  // Weights (1-t)^2 and t^2 along the wire make the middle bend instead of moving stiffly.
+  const wireDefs = await fetch(MODELS + 'wires.json').then(r => r.json()).then(j => j.wires).catch(() => []);
+  const wires = wireDefs.map(w => {
+    const base = w.points_mm.map(p => new THREE.Vector3(...p).multiplyScalar(0.1));
+    const len = [0]; for (let i = 1; i < base.length; i++) len.push(len[i - 1] + base[i].distanceTo(base[i - 1]));
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), M(w.colour, { roughness: 0.5, metalness: 0 }));
+    conn.add(mesh);
+    return { base, t: len.map(l => l / len[len.length - 1]), pull: new THREE.Vector3(...w.endPull_mm).multiplyScalar(0.1), r: w.radius_mm / 10, mesh, key: '' };
+  });
+  P.connector.noFade = true;            // disconnected wires stay solid
+  P.connector.apply = k => {
+    const a = P.glow_plug.group.position;
+    const key = `${a.x.toFixed(3)},${a.y.toFixed(3)},${a.z.toFixed(3)},${k.toFixed(3)}`;
+    for (const w of wires) {
+      if (w.key === key) continue;       // rebuild the tube only when something moved
+      w.key = key;
+      const pts = w.base.map((p, i) => { const t = w.t[i]; return p.clone().addScaledVector(a, (1 - t) ** 2).addScaledVector(w.pull, k * t * t); });
+      w.mesh.geometry.dispose();
+      w.mesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 64, w.r, 8, false);
+    }
+  };
 
   // --- real CAD parts (GLB) ---
   label.textContent = 'Loading 3D…';
@@ -157,7 +181,7 @@ export async function createScene({ stage, canvas, label, resetBtn, isVisible })
       const hl = !glowAll && cur.highlight.includes(id);
       const gone = p.k > 0.98 && HIDE_WHEN_OUT.has(id);
       p.group.visible = !gone;
-      const op = 1 - p.k * 0.35;
+      const op = p.noFade ? 1 : 1 - p.k * 0.35;
       p.group.traverse(o => {
         if (!o.isMesh || o.parent?.userData.noHighlight) return;
         const m = o.material;

@@ -138,7 +138,8 @@
         "hooks",
         "grilles",
         "casing_upper",
-        "casing_lower"
+        "casing_lower",
+        "connector"
       ],
       "highlight": [
         "glow_plug"
@@ -168,7 +169,8 @@
         "grilles",
         "casing_upper",
         "casing_lower",
-        "glow_plug"
+        "glow_plug",
+        "connector"
       ],
       "highlight": [
         "glow_plug"
@@ -191,7 +193,8 @@
         "grilles",
         "casing_upper",
         "casing_lower",
-        "glow_plug"
+        "glow_plug",
+        "connector"
       ],
       "highlight": [
         "bushing",
@@ -216,7 +219,8 @@
         "casing_lower",
         "glow_plug",
         "bushing",
-        "screen"
+        "screen",
+        "connector"
       ],
       "highlight": [
         "plug_housing"
@@ -237,7 +241,8 @@
         "casing_upper",
         "casing_lower",
         "glow_plug",
-        "bushing"
+        "bushing",
+        "connector"
       ],
       "highlight": [
         "screen"
@@ -268,7 +273,8 @@
         "hooks",
         "grilles",
         "casing_upper",
-        "casing_lower"
+        "casing_lower",
+        "connector"
       ],
       "highlight": [
         "bushing",
