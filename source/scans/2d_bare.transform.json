@@ -243,7 +243,9 @@
           41.62
         ]
       ],
-      "radius": 3.5
+      "radius": 3.5,
+      "colour": "red",
+      "colour_radius": 10
     },
     {
       "id": "glow_plug_grey",
@@ -384,7 +386,9 @@
           54.14
         ]
       ],
-      "radius": 3.5
+      "radius": 3.5,
+      "colour": "light",
+      "colour_radius": 9
     }
   ]
 }

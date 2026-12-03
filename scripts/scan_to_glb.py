@@ -12,7 +12,9 @@ Usage:
   Optional "cut_cylinders_mm": [{"centre": [x,y,z], "axis": [ax,ay,az], "radius": r, "from": t0, "to": t1}, ...]
   removes triangles with a corner in that cylinder (e.g. the bushing + glow plug, shown as separate parts in the app).
   Optional "cut_tubes_mm": [{"points": [[x,y,z], ...], "radius": r}, ...] removes triangles with a corner within r of
-  that path (wires that the app redraws as flexible tubes).
+  that path (wires that the app redraws as flexible tubes). With "colour": "red" or "light" and "colour_radius": R,
+  points of that wire colour within R of the path are cut too (wire edges the plain radius misses).
+  After the cuts, loose scraps under 400 vertices are dropped.
   Optional "recolour_blue": [{"box_mm": [xmin,xmax,ymin,ymax,zmin,zmax], "to": [r,g,b]}, ...] turns blue points
   (e.g. tape or marker between the fins) inside the box into that colour, keeping their light and shade.
 - Output: glTF metres, vertex colours, simplified with quadric decimation.
@@ -128,7 +130,14 @@ def main():
         L = np.array(tb['points'], float); dense = [L[0]]
         for p0, p1 in zip(L[:-1], L[1:]):
             n = max(1, int(np.linalg.norm(p1 - p0) / 0.5)); dense += [p0 + (p1 - p0) * (i / n) for i in range(1, n + 1)]
-        near = cKDTree(np.array(dense)).query(P, distance_upper_bound=tb['radius'])[0] < tb['radius']
+        R = max(tb['radius'], tb.get('colour_radius', 0))
+        dist = cKDTree(np.array(dense)).query(P, distance_upper_bound=R)[0]
+        near = dist < tb['radius']
+        if tb.get('colour'):
+            c = C.astype(float); lum = c.mean(1); sat = c.max(1) - c.min(1)
+            like = {'red': (c[:, 0] > 70) & (c[:, 0] - c[:, 1] > 35) & (c[:, 0] - c[:, 2] > 30),
+                    'light': (lum > 140) & (sat < 45)}[tb['colour']]
+            near |= like & (dist < R)
         n0 = len(F); F = F[~near[F].any(1)]
         used = np.unique(F); remap = -np.ones(len(P), np.int64); remap[used] = np.arange(len(used))
         P, C, F = P[used], C[used], remap[F]
@@ -159,6 +168,8 @@ def main():
         used = np.unique(F); remap = -np.ones(len(P), np.int64); remap[used] = np.arange(len(used))
         P, C, F = P[used], C[used], remap[F]
         print(f'cut {n0 - len(F)} triangles in cylinder at {cyl["centre"]}')
+    P, C, F, dropped = drop_small_pieces(P, C, F, min_verts=400)
+    if dropped: print(f'dropped {dropped} vertices in scraps left by the cuts')
     P, C, F = simplify(P, C, F, a.faces)
     write_glb(a.out, P / 1000.0, F, C, Path(a.out).stem)
     print(f'wrote {a.out}: {len(F)} triangles, {Path(a.out).stat().st_size / 1e6:.1f} MB; '
