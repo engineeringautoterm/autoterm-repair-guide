@@ -20,7 +20,8 @@ const CAMERAS = {
   all:  { pos: [26, 16, 30], target: [0, 0, 0] },
   side: { pos: [30, 9, 27], target: [12, 0, 3] },   // aims at hook_1 (outlet end, +Z side)
   top:  { pos: [8, 24, 14], target: [0, 2, 0] },
-  plug: { pos: [-6, 15, 19], target: [0.3, 3.4, 3.2] },  // glow plug: looking down its axis from outside, a little from the inlet end
+  plug: { pos: [-6, 15, 19], target: [0.3, 3.4, 3.2] },
+  wires: { pos: [-9, 9, 21], target: [-3.5, 2.8, 3.6] },  // glow plug wire joints below the control board + the plug  // glow plug: looking down its axis from outside, a little from the inlet end
 };
 
 // Parts that leave the heater fully are hidden once they are out, so they don't block the view.
@@ -86,8 +87,14 @@ export async function createScene({ stage, canvas, label, resetBtn, isVisible })
   onAxis(plug, new THREE.CylinderGeometry(0.18, 0.18, 0.8, 12), M(0xe8e8e8, { metalness: 0.6 }), 1.4);                       // terminal
   onAxis(plug, new THREE.CylinderGeometry(0.38, 0.3, 3.2, 16), M(0x9da3a8, { metalness: 0.8 }), -1.1);                        // body + heating tip
 
-  const conn = part('connector', null); conn.userData.off = [0, 3, 1.5];   // glow plug contacts on the control board
+  // glow plug connections: contact on the control board + the two black sleeved wire joints below the board
+  // (joint positions measured on the scan; owner pointed them out 3 Dec 2026)
+  const conn = part('connector', null); conn.userData.off = [0, 3, 1.5];
   add(conn, new THREE.BoxGeometry(1, 0.7, 1.2), M(0xf1f1f1), [-5, 4.4, 3]);
+  const sleeve = M(0x1c1c1c, { roughness: 0.8, metalness: 0 });
+  add(conn, new THREE.CylinderGeometry(0.42, 0.42, 2.7, 16), sleeve, [-4.55, 2.52, 3.85]);                     // vertical joint
+  const j2 = add(conn, new THREE.CylinderGeometry(0.32, 0.32, 2.2, 16), sleeve.clone(), [-3.59, 2.88, 3.75]);   // joint along the heater
+  j2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.09, -0.39, -0.91).normalize());
 
   for (const id of ['connector', 'bushing', 'screen', 'glow_plug']) P[id].apply = slide(P[id].group, P[id].group.userData.off);
 

@@ -113,8 +113,8 @@
     },
     {
       "id": "disconnect-plug",
-      "title": "Disconnect the glow plug",
-      "camera": "top",
+      "title": "Disconnect the glow plug wires",
+      "camera": "wires",
       "remove": [
         "hooks",
         "grilles",
@@ -125,7 +125,8 @@
         "connector"
       ],
       "instructions": [
-        "Unplug the glow plug contacts from the control unit (contact 1 in manual Fig. 2)."
+        "Unplug the glow plug contacts from the control unit (contact 1 in manual Fig. 2).",
+        "Disconnect the glow plug wires at the two black sleeved joints below the control board."
       ],
       "ref": "Manual 4.1, Fig. 2"
     },
@@ -303,7 +304,7 @@
         "hooks"
       ],
       "instructions": [
-        "Plug the glow plug back into the control unit.",
+        "Reconnect the glow plug wires at the black sleeved joints and plug the contacts back into the control unit.",
         "Fit the lower and upper casing shells.",
         "Fit the grilles, then the clips."
       ],

@@ -13,7 +13,7 @@ const getJSON = url => fetch(url).then(r => { if (!r.ok) throw new Error(`${url}
 // Names shown on the orange tag over the 3D view. Ids match the guide JSON and scene.js.
 const PART_NAMES = {
   hooks: 'Casing clips (hooks)', grilles: 'Grilles', casing_upper: 'Casing', casing_lower: 'Casing',
-  connector: 'Glow plug connector', glow_plug: 'Glow plug', bushing: 'Bushing', screen: 'Screen',
+  connector: 'Glow plug wires', glow_plug: 'Glow plug', bushing: 'Bushing', screen: 'Screen',
   plug_housing: 'Glow plug housing', all: 'Whole heater',
 };
 

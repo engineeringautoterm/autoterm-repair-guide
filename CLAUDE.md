@@ -13,7 +13,7 @@ Started as a handover from a claude.ai chat (27 Nov – 2 Dec 2026). Read this f
 - Scan → app: `python3 -I scripts/scan_to_glb.py <scan.ply> source/scans/<name>.transform.json public/models/internals_scan.glb --faces 120000` (needs numpy, scipy, fast-simplification). The transform JSON holds the 4×4 raw-mm → app-mm matrix, keep boxes (trim to casing) and cut cylinders (bushing removed).
 - Run locally: `python3 -m http.server 8000 -d public`.
 
-Guide step fields (JSON): `id`, `title`, `camera` (all/side/top/plug, see `CAMERAS` in scene.js), `remove`, `highlight`, `instructions`, optional `warning`, `values` (`{label, value}`; `value: null` = "to fill"), `tools`, `parts`, `check` (`glow-plug`/`final`), `screenAngleMarker`, `info`, `ref`.
+Guide step fields (JSON): `id`, `title`, `camera` (all/side/top/plug/wires, see `CAMERAS` in scene.js), `remove`, `highlight`, `instructions`, optional `warning`, `values` (`{label, value}`; `value: null` = "to fill"), `tools`, `parts`, `check` (`glow-plug`/`final`), `screenAngleMarker`, `info`, `ref`.
 Part ids: `hooks`, `grilles`, `casing_upper`, `casing_lower`, `connector`, `glow_plug`, `bushing`, `screen`, `plug_housing`, `all`.
 Fault-code causes link to a guide by step **id** (`{"id":"glow-plug","step":"clean-hole"}`), not by index. Routes: `#home`, `#code-NN`, `#guide-<id>/<step-id>`.
 Scene units: 1 unit = 10 mm; GLBs scaled ×100 on load.
@@ -101,8 +101,10 @@ The scan files are large and not in this folder; the owner has them.
   - Alignment (`source/scans/2d_bare.transform.json`): the fin block is a 104 × 104 mm square with a constant angle along its length (no scan twist); squared to the casing and centred. Checks that then agree on their own: both pipes vertical (1–2°) and on the CAD spigot centres within 0.5 mm (x -26.0 / 28.5, z 0.1); pipe radii 12.3 / 12.0 mm fit the spigot bores; studs r 3.0 = CAD holes; blower inlet ring centred across (z 0.4 vs 0.2). Height: fins centred between casing floor (-53) and ceiling (54), plate on the flange (-56.5).
   - Pitfall: a "flat plate face" fit gave a 19° wrong roll. Use the fin block + pipes, not a plane fit.
   - Open: blower ring sits ~5 mm below the casing inlet centre.
-  - **Glow plug:** the brass hex (S=27 bushing) with the red wire, at app mm (3, 39, 37), axis (-0.19, 0.67, 0.72), i.e. upper +Z side, mid-length. Not at X = -80 as the prototype guessed. **Owner to confirm.** It is cut out of the scan (r 17 mm) so the app's separate bushing/plug can be removed to show the hole.
+  - **Glow plug:** the brass hex (S=27 bushing) with the red wire, at app mm (3, 39, 37), axis (-0.19, 0.67, 0.72), i.e. upper +Z side, mid-length. Not at X = -80 as the prototype guessed. **Confirmed by owner 3 Dec.** It is cut out of the scan (r 17 mm) so the app's separate bushing/plug can be removed to show the hole.
   - Control board (green) at about x -63, y 39; glow plug connector placeholder sits on it.
+  - Glow plug wires (owner, 3 Dec): disconnect also at two black sleeved joints below the board, app mm (-45.5, 25, 38.5) vertical and (-36, 29, 37.5) along the heater. Drawn as part of `connector`.
+  - Blue between the fins was recoloured to fin grey (`recolour_blue` in the transform JSON), owner's request.
 
 - **Assembled outer shell:** `2d_top`, `2d_bot` and `2d_side` STLs (Project_1/2/3), merged into `AIR-2D_scan_light.glb/.stl` plus a full-resolution zip. About 0.6 mm apart where they overlap. The side scan also fitted mirrored, because the casing is nearly symmetrical; the position where its spigots matched the bottom scan won. The scan is superseded by the CAD for the outside.
 - **Internals** (heat exchanger, blower, flange and wiring): "Air 2d complete HE part 1–4" STLs.
@@ -126,7 +128,6 @@ Open3D or pymeshlab would do the same with less code.
 
 - Heater mounting fasteners and torque.
 - Bushing torque and glow plug torque.
-- Confirm the glow plug position on the scan (brass hex, see Scans).
 - Separate part models for glow plug, bushing, screen (scans or R&D CAD as GLB/STL per part in assembled position; STEP can't be read here). The heater body itself is now covered by the `2d bare` scan.
 - A photo for each disassembly step.
 

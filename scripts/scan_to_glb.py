@@ -11,6 +11,8 @@ Usage:
   are all inside one of the boxes (trims loose cable ends that would poke through the casing).
   Optional "cut_cylinders_mm": [{"centre": [x,y,z], "axis": [ax,ay,az], "radius": r, "from": t0, "to": t1}, ...]
   removes triangles with a corner in that cylinder (e.g. the bushing + glow plug, shown as separate parts in the app).
+  Optional "recolour_blue": [{"box_mm": [xmin,xmax,ymin,ymax,zmin,zmax], "to": [r,g,b]}, ...] turns blue points
+  (e.g. tape or marker between the fins) inside the box into that colour, keeping their light and shade.
 - Output: glTF metres, vertex colours, simplified with quadric decimation.
 
 Needs: numpy, scipy, fast-simplification   (pip install numpy scipy fast-simplification)
@@ -119,6 +121,14 @@ def main():
     if dropped: print(f'dropped {dropped} vertices in small loose pieces')
     M = np.array(json.loads(Path(a.transform).read_text())['matrix_mm'], float)
     P = P @ M[:3, :3].T + M[:3, 3]
+    for rc in json.loads(Path(a.transform).read_text()).get('recolour_blue', []):
+        x0, x1, y0, y1, z0, z1 = rc['box_mm']
+        inbox = (P[:, 0] >= x0) & (P[:, 0] <= x1) & (P[:, 1] >= y0) & (P[:, 1] <= y1) & (P[:, 2] >= z0) & (P[:, 2] <= z1)
+        c = C.astype(float); blue = inbox & (c[:, 2] > c[:, 0] + 30) & (c[:, 2] > c[:, 1] + 5)
+        if blue.any():
+            lum = c[blue].mean(1); shade = np.clip(lum / np.median(lum), 0.7, 1.3)   # keep light and shade
+            C = C.copy(); C[blue] = np.clip(np.outer(shade, rc['to']), 0, 255).astype(np.uint8)
+        print(f'recoloured {int(blue.sum())} blue points to {rc["to"]}')
     boxes = json.loads(Path(a.transform).read_text()).get('keep_boxes_mm')
     if boxes:
         inside = np.zeros((len(F), 3), bool)

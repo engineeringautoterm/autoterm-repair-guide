@@ -64,5 +64,23 @@
       "to": 30,
       "note": "brass S=27 bushing + glow plug terminal; the app draws these as separate removable parts"
     }
+  ],
+  "recolour_blue": [
+    {
+      "box_mm": [
+        15,
+        135,
+        -80,
+        60,
+        -60,
+        60
+      ],
+      "to": [
+        81,
+        89,
+        90
+      ],
+      "note": "blue between the heat-exchanger fins -> fin grey (owner's request, 3 Dec)"
+    }
   ]
 }

@@ -19,7 +19,7 @@
         ["Real casing, grilles, hooks and mounting flange from CAD (GLB)", "done", "You + Claude"],
         ["Scan the bare heater as colour PLY (2d bare, 3 Dec)", "done", "You"],
         ["Fit the colour scan inside the CAD casing and put it in the app", "done", "Claude"],
-        ["Confirm the glow plug position on the scan (brass hex on top, +Z side)", "now", "You"],
+        ["Confirm the glow plug position on the scan (brass hex, confirmed 3 Dec)", "done", "You"],
         ["Photo at every disassembly step", "todo", "You"],
         ["Exploded step-by-step animations (casing done, internals to follow)", "now", "Claude"],
         ["Exploded views with numbered parts lists for manuals", "todo", "Claude"]
@@ -58,7 +58,6 @@
   ],
   "needed": [
     ["Torques and fasteners", "Heater mounting fasteners and torque; bushing torque; glow plug torque."],
-    ["Confirm the glow plug", "In the guide, step 7: is the brass hex with the red wire the glow plug bushing (S=27)?"],
     ["Inner-part CAD from R&D", "Glow plug, bushing, screen, chamber, blower, control unit: STL or GLB per part, in assembled position."],
     ["Step photos", "One photo for each disassembly step."]
   ]
