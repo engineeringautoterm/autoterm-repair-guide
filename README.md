@@ -27,7 +27,7 @@ Opening `index.html` straight from disk won't work, because the browser blocks l
 | `public/data/roadmap.json` | Roadmap tasks and status (`done` / `now` / `todo`) |
 | `public/models/` | GLBs made from the CAD, plus `parts.json` (hook slide-off directions) |
 | `public/src/app.js` | Routing, fault lookup, step viewer, checks |
-| `public/src/scene.js` | three.js scene: loads the GLBs, placeholder internals, explode/highlight, camera presets |
+| `public/src/scene.js` | three.js scene: loads the GLBs (CAD casing + colour scan), glow plug parts, explode/highlight, camera presets |
 | `public/vendor/three/` | three.js r170 (kept in the repo, so no CDN is needed) |
 | `scripts/cad_to_glb.py` | 3MF → GLB converter (numpy only) |
 | `scripts/scan_to_glb.py` | Colour scan (PLY) → aligned, simplified GLB (numpy, scipy, fast-simplification) |

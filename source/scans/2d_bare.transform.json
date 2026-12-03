@@ -1,0 +1,68 @@
+{
+  "scan": "2d bare.ply (owner's Revopoint export, 3 Dec 2026; ASCII PLY, 1.27M vertices, 2.54M triangles, vertex colour, mm)",
+  "maps": "raw scan mm -> app frame mm (X long axis, inlet/blower at -X; Y up; Z across). Divide by 1000 for glTF.",
+  "how": "Fin block squared to the casing (it is a 104 x 104 mm square, constant angle along its length) and centred; rotation checked by: both pipes then vertical (1-2 deg) and on the CAD spigot centres within 0.5 mm, pipe radii 12.3/12.0 mm match the spigot bores, blower inlet ring centred across (z 0.4 vs casing 0.2). Height: fins centred between casing floor -53 and ceiling 54; heater plate on the flange top (-56.5). Open: blower ring sits ~5 mm below the casing inlet centre.",
+  "matrix_mm": [
+    [
+      0.762183,
+      -0.086462,
+      -0.641562,
+      202.51588
+    ],
+    [
+      -0.108271,
+      0.960056,
+      -0.258012,
+      57.574492
+    ],
+    [
+      0.638244,
+      0.266115,
+      0.722377,
+      -258.650274
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "keep_boxes_mm": [
+    [
+      -160,
+      160,
+      -55,
+      55.5,
+      -57,
+      57
+    ],
+    [
+      -52,
+      52,
+      -95,
+      -50,
+      -40,
+      40
+    ]
+  ],
+  "keep_boxes_note": "Casing interior, plus the flange opening the pipes go down through.",
+  "cut_cylinders_mm": [
+    {
+      "centre": [
+        3.2,
+        38.6,
+        36.5
+      ],
+      "axis": [
+        -0.188,
+        0.667,
+        0.721
+      ],
+      "radius": 17,
+      "from": -6,
+      "to": 30,
+      "note": "brass S=27 bushing + glow plug terminal; the app draws these as separate removable parts"
+    }
+  ]
+}
