@@ -30,6 +30,8 @@ Opening `index.html` straight from disk won't work, because the browser blocks l
 | `public/src/scene.js` | three.js scene: loads the GLBs, placeholder internals, explode/highlight, camera presets |
 | `public/vendor/three/` | three.js r170 (kept in the repo, so no CDN is needed) |
 | `scripts/cad_to_glb.py` | 3MF → GLB converter (numpy only) |
+| `scripts/scan_to_glb.py` | Colour scan (PLY) → aligned, simplified GLB (numpy, scipy, fast-simplification) |
+| `source/scans/*.transform.json` | Scan alignment: raw scan mm → app frame, trim boxes, cut cylinders |
 | `source/cad/` | CAD sources (3MF). Not published |
 | `reference/` | Repair manual PDF, first prototype, old roadmap snapshot. Not published |
 

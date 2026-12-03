@@ -7,9 +7,10 @@ Started as a handover from a claude.ai chat (27 Nov – 2 Dec 2026). Read this f
 - `public/` is the website and the **only** folder Netlify publishes (`netlify.toml`). Keep CAD, the manual PDF and scripts out of it.
   - `index.html`, `src/app.js` (routing, lookup, steps, checks), `src/scene.js` (three.js), `src/styles.css`
   - `data/faultcodes.json`, `data/guides/index.json`, `data/guides/glow-plug.json`, `data/roadmap.json`
-  - `models/` GLBs + `parts.json`; `vendor/three/` three.js r170 (importmap maps `three` and `three/addons/`)
+  - `models/` GLBs + `parts.json` (CAD) and `internals_scan.glb` (colour scan, 120k tris); `vendor/three/` three.js r170 (importmap maps `three` and `three/addons/`)
   - `roadmap.html` reads `data/roadmap.json`. **Update that JSON as tasks finish** (status `done` / `now` / `todo`).
-- `scripts/`, `source/cad/`, `reference/` are private working files.
+- `scripts/`, `source/cad/`, `source/scans/`, `reference/` are private working files. Raw scans (PLY) are not in git (`.gitignore`); the owner keeps them.
+- Scan → app: `python3 -I scripts/scan_to_glb.py <scan.ply> source/scans/<name>.transform.json public/models/internals_scan.glb --faces 120000` (needs numpy, scipy, fast-simplification). The transform JSON holds the 4×4 raw-mm → app-mm matrix, keep boxes (trim to casing) and cut cylinders (bushing removed).
 - Run locally: `python3 -m http.server 8000 -d public`.
 
 Guide step fields (JSON): `id`, `title`, `camera` (all/side/top/plug, see `CAMERAS` in scene.js), `remove`, `highlight`, `instructions`, optional `warning`, `values` (`{label, value}`; `value: null` = "to fill"), `tools`, `parts`, `check` (`glow-plug`/`final`), `screenAngleMarker`, `info`, `ref`.
@@ -67,7 +68,7 @@ Changes in the artifact version (redo these):
 2. The clips step says "4 per heater" instead of "to fill".
 3. Hooks slide off along their own direction (`remove_dir` in `models/parts.json`) instead of straight out to the side.
 4. The "side" camera preset aims at a hook.
-5. Inner parts are still placeholders, resized to fit inside the real casing: heat exchanger with fins, blower, control unit, combustion chamber at X = -80 mm, glow plug, bushing and screen along -Z, and the connector.
+5. ~~Inner parts are still placeholders~~ Replaced 3 Dec 2026 by the colour scan (see Scans: `2d bare`). Glow plug, bushing, screen, housing ring and connector are still simple shapes, now on the real bushing axis (`PLUG_AT`/`PLUG_AXIS` in scene.js).
 
 ## Models
 
@@ -96,6 +97,13 @@ The other three hooks are mirror copies of the placed one, about the casing mid-
 
 The scan files are large and not in this folder; the owner has them.
 
+- **`2d bare.ply` (3 Dec 2026) — in the app.** Whole AIR-2D without casing: heat exchanger, blower, flange plate with both pipes and 2 studs, control board, wiring. ASCII PLY, 1.27M verts / 2.54M tris, vertex colour, 0.5 mm. Arrived as a single-part 7z (`.7z.001` was the whole archive).
+  - Alignment (`source/scans/2d_bare.transform.json`): the fin block is a 104 × 104 mm square with a constant angle along its length (no scan twist); squared to the casing and centred. Checks that then agree on their own: both pipes vertical (1–2°) and on the CAD spigot centres within 0.5 mm (x -26.0 / 28.5, z 0.1); pipe radii 12.3 / 12.0 mm fit the spigot bores; studs r 3.0 = CAD holes; blower inlet ring centred across (z 0.4 vs 0.2). Height: fins centred between casing floor (-53) and ceiling (54), plate on the flange (-56.5).
+  - Pitfall: a "flat plate face" fit gave a 19° wrong roll. Use the fin block + pipes, not a plane fit.
+  - Open: blower ring sits ~5 mm below the casing inlet centre.
+  - **Glow plug:** the brass hex (S=27 bushing) with the red wire, at app mm (3, 39, 37), axis (-0.19, 0.67, 0.72), i.e. upper +Z side, mid-length. Not at X = -80 as the prototype guessed. **Owner to confirm.** It is cut out of the scan (r 17 mm) so the app's separate bushing/plug can be removed to show the hole.
+  - Control board (green) at about x -63, y 39; glow plug connector placeholder sits on it.
+
 - **Assembled outer shell:** `2d_top`, `2d_bot` and `2d_side` STLs (Project_1/2/3), merged into `AIR-2D_scan_light.glb/.stl` plus a full-resolution zip. About 0.6 mm apart where they overlap. The side scan also fitted mirrored, because the casing is nearly symmetrical; the position where its spigots matched the bottom scan won. The scan is superseded by the CAD for the outside.
 - **Internals** (heat exchanger, blower, flange and wiring): "Air 2d complete HE part 1–4" STLs.
   - **Part 4 is a byte-for-byte copy of part 3** (936,278 triangles each). The real part 3 was probably overwritten.
@@ -118,7 +126,8 @@ Open3D or pymeshlab would do the same with less code.
 
 - Heater mounting fasteners and torque.
 - Bushing torque and glow plug torque.
-- Inner part models: glow plug, bushing, screen, combustion chamber, blower, control unit. These need scans or R&D CAD (export as GLB or STL per part in assembled position, because STEP can't be read here).
+- Confirm the glow plug position on the scan (brass hex, see Scans).
+- Separate part models for glow plug, bushing, screen (scans or R&D CAD as GLB/STL per part in assembled position; STEP can't be read here). The heater body itself is now covered by the `2d bare` scan.
 - A photo for each disassembly step.
 
 ## Manual notes (AIR repair manual v11.2017, `reference/`)
@@ -137,7 +146,8 @@ Snapshot in `reference/roadmap-snapshot.html`, which is older than the live one.
 1. **Manual content.** Mostly done; fastener and torque data in progress.
 2. **Scanning and 3D.**
    - Done: outer scans merged; real casing, grilles, hooks and flange from CAD.
-   - Next: internals as PLY, then exploded animations.
+   - Done 3 Dec: bare-heater colour scan fitted inside the CAD casing and used in the app.
+   - Next: confirm glow plug position, separate glow plug/bushing/screen models, exploded animations.
 3. **Guide web app MVP.**
    - Done: fault lookup, step viewer, glow plug and final checks.
    - To do: QR code per model, GitHub repo and Netlify, iPad testing.

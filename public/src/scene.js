@@ -20,7 +20,7 @@ const CAMERAS = {
   all:  { pos: [26, 16, 30], target: [0, 0, 0] },
   side: { pos: [30, 9, 27], target: [12, 0, 3] },   // aims at hook_1 (outlet end, +Z side)
   top:  { pos: [8, 24, 14], target: [0, 2, 0] },
-  plug: { pos: [-11, 8, -25], target: [-8, -0.5, -3] }, // glow plug side: looking along +Z at the plug hole
+  plug: { pos: [-6, 15, 19], target: [0.3, 3.4, 3.2] },  // glow plug: looking down its axis from outside, a little from the inlet end
 };
 
 // Parts that leave the heater fully are hidden once they are out, so they don't block the view.
@@ -52,36 +52,42 @@ export async function createScene({ stage, canvas, label, resetBtn, isVisible })
   const add = (g, geo, mat, pos, rot) => { const m = new THREE.Mesh(geo, mat); if (pos) m.position.set(...pos); if (rot) m.rotation.set(...rot); g.add(m); return m; };
   const R90 = [0, 0, Math.PI / 2], RX = [Math.PI / 2, 0, 0];
 
-  // --- placeholder internals (replace with scans / R&D CAD) ---
+  // --- fixed core: heat exchanger, blower, control unit, wiring = colour scan (internals_scan.glb, loaded below) ---
   const core = new THREE.Group(); scene.add(core);
-  add(core, new THREE.BoxGeometry(16, 6, 6), M(0xa7adb4, { metalness: 0.6 }), [1.5, 0, 0]);                    // heat exchanger
-  for (let x = -6; x <= 9; x += 1) add(core, new THREE.BoxGeometry(0.18, 7.8, 7.8), M(0xc2c7cc, { metalness: 0.6 }), [x, 0, 0]); // fins
-  add(core, new THREE.CylinderGeometry(4.4, 4.4, 2.2, 40), M(0x262626), [-13.4, 0, 0], R90);                  // blower
-  add(core, new THREE.CylinderGeometry(1, 1, 2.4, 20), M(0x111111), [-13.4, 0, 0], R90);
-  add(core, new THREE.BoxGeometry(7, 1, 4), M(0x2b2b2b), [2, 4.4, 0]);                                         // control unit
-  add(core, new THREE.BoxGeometry(6.2, 0.2, 3.4), M(0x1f6f3f), [2, 5, 0]);
 
-  const CCX = -8; // combustion chamber centre, X = -80 mm
-  const cc = part('plug_housing', () => {});
-  add(cc, new THREE.CylinderGeometry(2.6, 2.6, 5.8, 40), M(0x8d8f91, { metalness: 0.7, roughness: 0.35 }), [CCX, 0, 0], R90);
-  add(cc, new THREE.CylinderGeometry(1.15, 1.15, 0.6, 24), M(0x666a6e, { metalness: 0.7 }), [CCX, 0, -2.6], RX);
+  // --- glow plug parts: simple shapes on the real bushing axis found in the scan ---
+  // The brass hex on the scan (S=27 bushing) sits at PLUG_AT, pointing out along PLUG_AXIS.
+  // Local frame: +y = out of the heater along the plug axis; negative y = into the combustion chamber.
+  const PLUG_AT = new THREE.Vector3(0.32, 3.86, 3.65);
+  const PLUG_AXIS = new THREE.Vector3(-0.188, 0.667, 0.721).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), PLUG_AXIS);
+  const onAxis = (g, geo, mat, ly, lx = 0, lz = 0) => {
+    const m = new THREE.Mesh(geo, mat); m.quaternion.copy(q);
+    m.position.copy(new THREE.Vector3(lx, ly, lz).applyQuaternion(q).add(PLUG_AT)); g.add(m); return m;
+  };
+  const along = (d, side = [0, 0, 0]) => PLUG_AXIS.clone().multiplyScalar(d).add(new THREE.Vector3(...side)).toArray();
 
-  const conn = part('connector', null); conn.userData.off = [0, 3, 0];
-  add(conn, new THREE.BoxGeometry(1, 0.7, 1.2), M(0xf1f1f1), [-1.6, 4.4, 1.3]);
+  const cc = part('plug_housing', () => {});      // ring around the hole ("hole A" / housing)
+  onAxis(cc, new THREE.CylinderGeometry(1.9, 1.9, 0.5, 32, 1, true), M(0x7d8186, { metalness: 0.7, roughness: 0.4, side: THREE.DoubleSide }), -0.75);
 
-  const bush = part('bushing', null); bush.userData.off = [-3, -4, -5];
-  add(bush, new THREE.CylinderGeometry(1.25, 1.25, 1.2, 6), M(0xb8bcc0, { metalness: 0.8, roughness: 0.3 }), [CCX, 0, -3.5], RX);
+  const bush = part('bushing', null); bush.userData.off = along(3.5, [-4, 0, 0]);
+  onAxis(bush, new THREE.CylinderGeometry(1.6, 1.6, 1.0, 6), M(0xc9a54a, { metalness: 0.8, roughness: 0.35 }), 0);           // S=27 hex
+  onAxis(bush, new THREE.CylinderGeometry(1.15, 1.15, 0.9, 24), M(0xb8953e, { metalness: 0.8, roughness: 0.35 }), -0.9);      // thread
 
-  const screen = part('screen', null); screen.userData.off = [0, 0, -3];
-  add(screen, new THREE.CylinderGeometry(0.55, 0.55, 1.6, 16, 1, true), M(0xd0d0d0, { wireframe: true }), [CCX, 0, -2.2], RX);
-  // 45° marker: screen hole about 45° from the fuel tube
-  const marker = new THREE.Group(); marker.position.set(CCX, 0, -2.2); marker.rotation.z = Math.PI / 4; marker.visible = false; screen.add(marker);
-  add(marker, new THREE.CylinderGeometry(0.08, 0.08, 2.2, 8), M(0xff5a1f, { emissive: 0xff5a1f, emissiveIntensity: 0.6 }), [0, 1.1, 0]);
-  marker.userData.noHighlight = true;
+  const screen = part('screen', null); screen.userData.off = along(2.5);
+  onAxis(screen, new THREE.CylinderGeometry(0.55, 0.55, 1.6, 16, 1, true), M(0xd0d0d0, { wireframe: true }), -1.9);
+  // 45° marker: screen hole about 45° from the fuel tube (drawn across the screen, in the plane square to the axis)
+  const marker = new THREE.Group(); screen.add(marker); marker.visible = false; marker.userData.noHighlight = true;
+  const arm = onAxis(marker, new THREE.CylinderGeometry(0.08, 0.08, 2.4, 8), M(0xff5a1f, { emissive: 0xff5a1f, emissiveIntensity: 0.6 }), -1.9);
+  arm.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, Math.PI / 4)));
 
-  const plug = part('glow_plug', null); plug.userData.off = [3, -4.5, -7];
-  add(plug, new THREE.CylinderGeometry(0.35, 0.35, 3.4, 16), M(0x9da3a8, { metalness: 0.8 }), [CCX, 0, -3.6], RX);
-  add(plug, new THREE.CylinderGeometry(0.72, 0.72, 0.8, 6), M(0xd5d8db, { metalness: 0.8, roughness: 0.3 }), [CCX, 0, -5.5], RX);
+  const plug = part('glow_plug', null); plug.userData.off = along(5, [3.5, 0, 0]);
+  onAxis(plug, new THREE.CylinderGeometry(0.69, 0.69, 0.6, 6), M(0xd5d8db, { metalness: 0.8, roughness: 0.3 }), 0.8);       // S=12 hex
+  onAxis(plug, new THREE.CylinderGeometry(0.18, 0.18, 0.8, 12), M(0xe8e8e8, { metalness: 0.6 }), 1.4);                       // terminal
+  onAxis(plug, new THREE.CylinderGeometry(0.38, 0.3, 3.2, 16), M(0x9da3a8, { metalness: 0.8 }), -1.1);                        // body + heating tip
+
+  const conn = part('connector', null); conn.userData.off = [0, 3, 1.5];   // glow plug contacts on the control board
+  add(conn, new THREE.BoxGeometry(1, 0.7, 1.2), M(0xf1f1f1), [-5, 4.4, 3]);
 
   for (const id of ['connector', 'bushing', 'screen', 'glow_plug']) P[id].apply = slide(P[id].group, P[id].group.userData.off);
 
@@ -98,6 +104,8 @@ export async function createScene({ stage, canvas, label, resetBtn, isVisible })
     load('casing_upper'), load('casing_lower'), load('grille_inlet'), load('grille_outlet'), load('mounting_flange'),
     load('hook_1'), load('hook_2'), load('hook_3'), load('hook_4'),
   ]);
+  // scan loads separately so a slow connection still shows the casing first
+  load('internals_scan').then(s => core.add(s)).catch(e => console.warn('internals scan not loaded', e));
 
   core.add(flange); // the flange stays with the heat exchanger
   part('casing_upper', null).add(upper); P.casing_upper.apply = slide(P.casing_upper.group, [0, 9, 0]);
@@ -115,7 +123,7 @@ export async function createScene({ stage, canvas, label, resetBtn, isVisible })
   const dirs = hooks.map((h, i) => { hk.add(h); return new THREE.Vector3(...meta[`hook_${i + 1}`].remove_dir).multiplyScalar(5); });
   P.hooks.apply = k => hooks.forEach((h, i) => h.position.copy(dirs[i]).multiplyScalar(k));
 
-  label.textContent = 'Casing from CAD · inside is placeholder · drag to turn';
+  label.textContent = 'Casing from CAD · inside from 3D scan · drag to turn';
 
   /* ---------- step state + animation ---------- */
   let cur = { remove: [], highlight: [] }, goal = null;
